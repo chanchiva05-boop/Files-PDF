@@ -659,6 +659,7 @@ let db = null;
 const meta = loadMeta();
 let renamingId = null;
 let searchQuery = '';
+const activeBlobUrls = new Set();
 
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -995,16 +996,59 @@ function togglePin(m){
   toast(m.pinned ? '📌 Pin រួចរាល់' : 'ដក Pin រួចរាល់', 'ok');
 }
 
+/* ========== OPEN PDF – Mobile-safe fix ========== */
 async function openInChrome(m){
   const blob = await idbGet(m.id);
   if(!blob){ toast('រកមិនឃើញឯកសារ','error'); return; }
+
   const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank', 'noopener');
+  activeBlobUrls.add(url);
+
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isInApp = /FBAN|FBAV|Instagram|Line|MicroMessenger|Telegram/i.test(navigator.userAgent);
+
+  if(isInApp){
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = m.name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('កំពុងទាញយក • សូមបើកក្នុង Chrome','ok');
+    setTimeout(()=>{ URL.revokeObjectURL(url); activeBlobUrls.delete(url); }, 60000);
+    return;
+  }
+
+  if(isMobile){
+    try{
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.download = m.name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(()=>{ URL.revokeObjectURL(url); activeBlobUrls.delete(url); }, 300000);
+      toast('កំពុងបើកឯកសារ...','ok');
+    }catch(err){
+      console.error(err);
+      toast('មិនអាចបើកបានទេ','error');
+    }
+    return;
+  }
+
+  const win = window.open(url, '_blank');
   if(!win){
     const a = document.createElement('a');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click();
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.click();
   }
-  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+  setTimeout(()=>{ URL.revokeObjectURL(url); activeBlobUrls.delete(url); }, 60000);
 }
 
 async function downloadFile(m){
@@ -1212,6 +1256,11 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+window.addEventListener('beforeunload', ()=>{
+  activeBlobUrls.forEach(u=>URL.revokeObjectURL(u));
+  activeBlobUrls.clear();
+});
+
 (async function init(){
   try{
     db = await openDB();
@@ -1226,7 +1275,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v12';
+        const CACHE = 'pdfvault-v13';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
