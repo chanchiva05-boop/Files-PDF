@@ -29,9 +29,11 @@
     --success:#34d399;
     --danger:#f87171;
     --warning:#fbbf24;
+    --tg:#2AABEE;
     --grad-accent:linear-gradient(135deg,#5eead4 0%,#38bdf8 55%,#a78bfa 100%);
     --grad-danger:linear-gradient(135deg,#f87171,#ef4444);
     --grad-success:linear-gradient(135deg,#34d399,#10b981);
+    --grad-tg:linear-gradient(135deg,#2AABEE,#229ED9);
     --shadow-sm:0 4px 14px rgba(0,0,0,.25);
     --shadow-md:0 10px 30px rgba(0,0,0,.35);
     --shadow-lg:0 24px 60px rgba(0,0,0,.5);
@@ -69,10 +71,7 @@
     box-shadow:0 10px 30px rgba(56,189,248,.35),inset 0 1px 0 rgba(255,255,255,.4);
     position:relative;overflow:hidden;flex-shrink:0;
   }
-  .brand-logo img{
-    width:100%;height:100%;object-fit:cover;display:block;
-    border-radius:inherit;
-  }
+  .brand-logo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
   .brand-logo::after{
     content:"";position:absolute;inset:0;
     background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 55%);
@@ -148,6 +147,8 @@
   button.primary:hover{box-shadow:0 12px 28px rgba(56,189,248,.45)}
   button.success{background:var(--grad-success);color:#04121f;box-shadow:0 8px 22px rgba(52,211,153,.3)}
   button.danger{background:var(--grad-danger);color:#fff;box-shadow:0 8px 22px rgba(248,113,113,.3)}
+  button.telegram{background:var(--grad-tg);color:#fff;box-shadow:0 8px 22px rgba(42,171,238,.35)}
+  button.telegram:hover{box-shadow:0 12px 28px rgba(42,171,238,.5)}
   button.ghost{background:rgba(255,255,255,.04);border:1px solid var(--border)}
   button.ghost:hover{background:rgba(255,255,255,.09)}
   button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -155,8 +156,7 @@
   .search-bar{position:relative;margin-bottom:14px}
   .search-bar .search-icon{
     position:absolute;left:16px;top:50%;transform:translateY(-50%);
-    width:18px;height:18px;color:var(--muted);pointer-events:none;
-    transition:color .2s;
+    width:18px;height:18px;color:var(--muted);pointer-events:none;transition:color .2s;
   }
   .search-bar input{
     width:100%;padding:14px 48px 14px 46px;
@@ -226,9 +226,7 @@
   .dropzone .title{font-weight:800;font-size:1.02rem;margin-bottom:6px}
   .dropzone .hint{color:var(--muted);font-size:.84rem}
 
-  .stats{
-    display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:.8rem;
-  }
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:.8rem}
   .stat-chip{
     display:inline-flex;align-items:center;gap:7px;
     background:var(--surface);backdrop-filter:blur(14px);
@@ -239,10 +237,7 @@
   .stat-chip b{color:var(--accent);font-weight:800}
   .stat-chip svg{width:15px;height:15px;color:var(--accent)}
 
-  .grid{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
-    gap:16px;
-  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
   .card{
     background:var(--surface);backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
@@ -252,8 +247,7 @@
     box-shadow:var(--shadow-sm);
     transition:all .3s var(--ease);
     animation:cardIn .4s var(--ease) backwards;
-    position:relative;overflow:hidden;
-    cursor:pointer;
+    position:relative;overflow:hidden;cursor:pointer;
   }
   .card::before{
     content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
@@ -270,36 +264,21 @@
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
     overflow:hidden;min-height:2.6em;
   }
-  .card .name mark{
-    background:rgba(94,234,212,.28);color:var(--accent);
-    padding:0 2px;border-radius:3px;font-weight:800;
-  }
-  .card .meta{
-    font-size:.72rem;color:var(--muted);
-    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  }
+  .card .name mark{background:rgba(94,234,212,.28);color:var(--accent);padding:0 2px;border-radius:3px;font-weight:800}
+  .card .meta{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .card .meta .sep{opacity:.4}
-
-  .card .actions{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto;
-  }
+  .card .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto}
   .card .actions button{
     padding:0;height:44px;border-radius:11px;font-size:.78rem;
-    display:inline-flex;align-items:center;justify-content:center;
-    min-width:0;
+    display:inline-flex;align-items:center;justify-content:center;min-width:0;
   }
-  .card .actions button.open-btn{
-    grid-column:1 / -1;height:46px;font-size:.86rem;gap:7px;
-  }
-  .card .actions button.icon-btn{
-    width:100%;
-  }
+  .card .actions button.open-btn{grid-column:1 / -1;height:46px;font-size:.86rem;gap:7px}
+  .card .actions button.icon-btn{width:100%}
 
   .thumb{
     width:100%;height:128px;border-radius:12px;object-fit:cover;
     background:linear-gradient(160deg,#0d1628,#0a1120);
-    border:1px solid rgba(255,255,255,.05);
-    display:block;
+    border:1px solid rgba(255,255,255,.05);display:block;
   }
   .thumb.placeholder{
     display:flex;align-items:center;justify-content:center;
@@ -340,11 +319,42 @@
   .bcard .bicon svg{width:28px;height:28px;color:#04121f}
   .bcard.backup .bicon{background:var(--grad-success)}
   .bcard.restore .bicon{background:var(--grad-accent)}
+  .bcard.telegram .bicon{background:var(--grad-tg)}
   .bcard.dangerzone .bicon{background:var(--grad-danger)}
   .bcard h3{font-size:1.02rem;font-weight:800}
   .bcard p{color:var(--muted);font-size:.83rem;line-height:1.65;flex:1}
-  .bcard button{width:100%;padding:12px}
+  .bcard .btn-row{display:flex;flex-direction:column;gap:9px}
+  .bcard button{width:100%;padding:12px;height:46px}
   .bcard.dangerzone{border-color:rgba(248,113,113,.25);background:rgba(248,113,113,.04)}
+
+  .restore-drop{
+    border:2px dashed rgba(94,234,212,.4);
+    border-radius:16px;padding:22px 16px;text-align:center;
+    cursor:pointer;transition:all .3s var(--ease);
+    background:rgba(94,234,212,.04);
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+  }
+  .restore-drop:hover{background:rgba(94,234,212,.10);border-color:var(--accent)}
+  .restore-drop.drag{
+    background:rgba(52,211,153,.15);border-color:var(--success);
+    transform:scale(1.01);
+  }
+  .restore-drop .rd-icon{
+    width:44px;height:44px;border-radius:12px;
+    background:var(--grad-accent);display:grid;place-items:center;
+    box-shadow:0 8px 20px rgba(56,189,248,.35);
+  }
+  .restore-drop .rd-icon svg{width:22px;height:22px;color:#04121f}
+  .restore-drop .rd-title{font-weight:800;font-size:.92rem}
+  .restore-drop .rd-hint{font-size:.78rem;color:var(--muted)}
+
+  .tg-hint{
+    font-size:.76rem;color:var(--muted);line-height:1.6;
+    background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.25);
+    border-radius:10px;padding:10px 12px;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+  .tg-hint svg{width:15px;height:15px;color:var(--tg);flex-shrink:0;margin-top:2px}
 
   #toast{
     position:fixed;bottom:calc(env(safe-area-inset-bottom) + 26px);
@@ -443,6 +453,7 @@
     .bcard{padding:20px}
     .rbox{padding:22px}
     .rbox .btns button{height:44px}
+    .restore-drop{padding:18px 14px}
   }
 
   @media(max-width:360px){
@@ -537,10 +548,16 @@
         </div>
         <h3>Backup ទាំងអស់</h3>
         <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
-        <button class="success" id="btnBackup">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          បង្កើត Backup
-        </button>
+        <div class="btn-row">
+          <button class="success" id="btnBackup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            បង្កើត Backup
+          </button>
+          <button class="telegram" id="btnShareTg">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            Share ទៅ Telegram
+          </button>
+        </div>
       </div>
 
       <div class="bcard restore">
@@ -548,12 +565,15 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <h3>Restore ពី Backup</h3>
-        <p>ជ្រើសរើសឯកសារ JSON ដែលបានបង្កើតពី Backup។ ឈ្មោះឯកសារដែលបាន Rename នឹងត្រូវបានរក្សាទុកដដែល។</p>
-        <button class="primary" id="btnRestore">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          ជ្រើសរើស Backup
-        </button>
-        <input type="file" id="restoreInput" accept=".json" hidden>
+        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារដែលបាន Rename នឹងត្រូវបានរក្សាទុកដដែល។</p>
+        <div class="restore-drop" id="restoreDrop">
+          <div class="rd-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="rd-title">ទម្លាក់ Backup នៅទីនេះ</div>
+          <div class="rd-hint">ឬចុចដើម្បីជ្រើសរើសឯកសារ .json</div>
+          <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+        </div>
       </div>
 
       <div class="bcard dangerzone" style="grid-column:1/-1">
@@ -609,6 +629,8 @@ let db = null;
 const meta = loadMeta();
 let renamingId = null;
 let searchQuery = '';
+let lastBackupBlob = null;
+let lastBackupName = null;
 
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -813,9 +835,7 @@ function render(){
   headerBadge.textContent = `${meta.length} ឯកសារ`;
 
   const q = searchQuery.toLowerCase();
-  const filtered = q
-    ? meta.filter(m => m.name.toLowerCase().includes(q))
-    : meta;
+  const filtered = q ? meta.filter(m=>m.name.toLowerCase().includes(q)) : meta;
 
   if(q){
     searchInfo.classList.add('show');
@@ -903,10 +923,7 @@ async function openInChrome(m){
   const win = window.open(url, '_blank', 'noopener');
   if(!win){
     const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.click();
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click();
   }
   setTimeout(()=>URL.revokeObjectURL(url), 60000);
 }
@@ -971,37 +988,45 @@ document.getElementById('renameInput').addEventListener('keydown', e=>{
   if(e.key==='Escape') closeRename();
 });
 
+async function buildBackup(){
+  if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return null; }
+  const payload = {
+    app:'PDFVault', version:1,
+    exportedAt:new Date().toISOString(),
+    count:meta.length, items:[]
+  };
+  for(const m of meta){
+    const blob = await idbGet(m.id);
+    if(!blob) continue;
+    const b64 = await blobToBase64(blob);
+    payload.items.push({
+      id:m.id, name:m.name, size:m.size,
+      added:m.added, type:m.type, data:b64
+    });
+  }
+  const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+  const name = `pdfvault-backup-${stamp}.json`;
+  return {blob, name, count:payload.items.length};
+}
+
 document.getElementById('btnBackup').onclick = async ()=>{
-  if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return; }
   const btn = document.getElementById('btnBackup');
   btn.disabled = true;
   const oldText = btn.innerHTML;
   btn.textContent = 'កំពុងបង្កើត...';
-
   try{
-    const payload = {
-      app:'PDFVault', version:1,
-      exportedAt:new Date().toISOString(),
-      count:meta.length, items:[]
-    };
-    for(const m of meta){
-      const blob = await idbGet(m.id);
-      if(!blob) continue;
-      const b64 = await blobToBase64(blob);
-      payload.items.push({
-        id:m.id, name:m.name, size:m.size,
-        added:m.added, type:m.type, data:b64
-      });
-    }
-    const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
-    const url = URL.createObjectURL(blob);
+    const b = await buildBackup();
+    if(!b) return;
+    lastBackupBlob = b.blob;
+    lastBackupName = b.name;
+    const url = URL.createObjectURL(b.blob);
     const a = document.createElement('a');
-    const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
     a.href = url;
-    a.download = `pdfvault-backup-${stamp}.json`;
+    a.download = b.name;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
-    toast(`Backup រួចរាល់ (${payload.items.length} ឯកសារ)`,'ok');
+    toast(`Backup រួចរាល់ (${b.count} ឯកសារ)`,'ok');
   }catch(e){
     console.error(e);
     toast('Backup បរាជ័យ','error');
@@ -1011,40 +1036,126 @@ document.getElementById('btnBackup').onclick = async ()=>{
   }
 };
 
-document.getElementById('btnRestore').onclick = ()=>{
-  document.getElementById('restoreInput').click();
-};
-document.getElementById('restoreInput').onchange = async e=>{
-  const file = e.target.files[0];
-  if(!file) return;
+document.getElementById('btnShareTg').onclick = async ()=>{
+  const btn = document.getElementById('btnShareTg');
+  btn.disabled = true;
+  const oldText = btn.innerHTML;
+  btn.textContent = 'កំពុងរៀបចំ...';
   try{
-    const text = await file.text();
-    const payload = JSON.parse(text);
-    if(payload.app !== 'PDFVault' || !Array.isArray(payload.items))
-      throw new Error('ឯកសារ backup មិនត្រឹមត្រូវ');
-
-    let added=0, skipped=0;
-    for(const it of payload.items){
-      if(meta.some(m=>m.id===it.id)){ skipped++; continue; }
-      const blob = base64ToBlob(it.data, it.type || 'application/pdf');
-      await idbPut(it.id, blob);
-      meta.push({
-        id:it.id, name:it.name, size:it.size,
-        added:it.added || Date.now(), type:it.type
-      });
-      added++;
+    let blob = lastBackupBlob;
+    let name  = lastBackupName;
+    if(!blob){
+      const b = await buildBackup();
+      if(!b) return;
+      blob = b.blob; name = b.name;
+      lastBackupBlob = blob; lastBackupName = name;
     }
-    saveMeta();
-    render();
-    toast(`Restore បាន ${added} ឯកសារ (រំលង ${skipped})`,'ok');
-    if(added) switchTab('files');
-  }catch(err){
-    console.error(err);
-    toast('Restore បរាជ័យ: '+err.message,'error');
+    const file = new File([blob], name, {type:'application/json'});
+
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({
+          files:[file],
+          title:'PDF Vault Backup',
+          text:'Backup ពី PDF Vault'
+        });
+        toast('បានបញ្ជូនទៅ Telegram/Share','ok');
+        return;
+      }catch(err){
+        if(err && err.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(isMobile){
+      const tgUrl = 'tg://msg?text=' + encodeURIComponent('PDF Vault Backup: ' + name);
+      window.location.href = tgUrl;
+      setTimeout(()=>{
+        toast('សូមជ្រើសឯកសារ backup ដើម្បីបញ្ជូន ឬចម្លង link','ok');
+      }, 300);
+      setTimeout(()=>URL.revokeObjectURL(url), 120000);
+    }else{
+      window.open('https://web.telegram.org/k/', '_blank');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      toast('បានទាញយកឯកសារ • សូមអូសទម្លាក់ក្នុង Telegram','ok');
+      setTimeout(()=>URL.revokeObjectURL(url), 120000);
+    }
+  }catch(e){
+    console.error(e);
+    toast('Share បរាជ័យ','error');
   }finally{
-    e.target.value = '';
+    btn.disabled = false;
+    btn.innerHTML = oldText;
   }
 };
+
+function handleRestoreFile(file){
+  if(!file) return;
+  if(!(file.name.toLowerCase().endsWith('.json') || file.type === 'application/json')){
+    toast('សូមជ្រើសឯកសារ .json','error');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    try{
+      const payload = JSON.parse(reader.result);
+      if(payload.app !== 'PDFVault' || !Array.isArray(payload.items))
+        throw new Error('ឯកសារ backup មិនត្រឹមត្រូវ');
+
+      let added=0, skipped=0;
+      for(const it of payload.items){
+        if(meta.some(m=>m.id===it.id)){ skipped++; continue; }
+        const blob = base64ToBlob(it.data, it.type || 'application/pdf');
+        await idbPut(it.id, blob);
+        meta.push({
+          id:it.id, name:it.name, size:it.size,
+          added:it.added || Date.now(), type:it.type
+        });
+        added++;
+      }
+      saveMeta();
+      render();
+      toast(`Restore បាន ${added} ឯកសារ (រំលង ${skipped})`,'ok');
+      if(added) switchTab('files');
+    }catch(err){
+      console.error(err);
+      toast('Restore បរាជ័យ: '+err.message,'error');
+    }
+  };
+  reader.onerror = ()=> toast('អានឯកសារមិនបាន','error');
+  reader.readAsText(file);
+}
+
+const restoreDrop = document.getElementById('restoreDrop');
+const restoreInput = document.getElementById('restoreInput');
+
+restoreDrop.onclick = ()=> restoreInput.click();
+restoreInput.onchange = e=>{
+  const f = e.target.files[0];
+  if(f) handleRestoreFile(f);
+  e.target.value = '';
+};
+
+['dragenter','dragover'].forEach(ev=>
+  restoreDrop.addEventListener(ev,e=>{
+    e.preventDefault(); e.stopPropagation();
+    restoreDrop.classList.add('drag');
+  })
+);
+['dragleave','drop'].forEach(ev=>
+  restoreDrop.addEventListener(ev,e=>{
+    e.preventDefault(); e.stopPropagation();
+    restoreDrop.classList.remove('drag');
+  })
+);
+restoreDrop.addEventListener('drop', e=>{
+  const f = e.dataTransfer.files[0];
+  if(f) handleRestoreFile(f);
+});
 
 document.getElementById('btnClearAll').onclick = async ()=>{
   if(!meta.length) return;
@@ -1100,7 +1211,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v8';
+        const CACHE = 'pdfvault-v9';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
