@@ -538,6 +538,21 @@
   .offline-banner.show{display:inline-flex}
   .offline-banner svg{width:14px;height:14px}
 
+  /* ===== Update Toast ===== */
+  .update-toast{
+    position:fixed;bottom:calc(env(safe-area-inset-bottom) + 90px);
+    left:50%;transform:translateX(-50%) translateY(140px);
+    background:var(--grad-accent);color:#04121f;
+    padding:12px 20px;border-radius:14px;
+    font-size:.86rem;font-weight:800;
+    box-shadow:0 12px 30px rgba(56,189,248,.5);
+    z-index:9998;transition:all .4s var(--ease);
+    display:flex;align-items:center;gap:9px;
+    max-width:90vw;
+  }
+  .update-toast.show{transform:translateX(-50%) translateY(0)}
+  .update-toast svg{width:18px;height:18px;flex-shrink:0}
+
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
     .brand-logo{width:46px;height:46px;border-radius:12px}
@@ -590,7 +605,7 @@
     <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
     <line x1="12" y1="20" x2="12.01" y2="20"/>
   </svg>
-  Internet Offline
+  កំពុង Offline — ដំណើរការធម្មតា
 </div>
 
 <div class="wrap">
@@ -751,6 +766,14 @@
 </div>
 
 <div id="toast"></div>
+
+<div class="update-toast" id="updateToast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a9 9 0 1 1-3-6.7"/>
+    <polyline points="21 3 21 9 15 9"/>
+  </svg>
+  កំពុង update ទៅ version ថ្មី...
+</div>
 
 <script>
 const LS_KEY   = 'pdfvault_meta_v1';
@@ -1004,7 +1027,6 @@ function render(){
   const noResults = document.getElementById('noResults');
   const stats = document.getElementById('stats');
   const tabCount = document.getElementById('tabCount');
-  const headerBadge = document.getElementById('headerBadge');
   const noResultsTerm = document.getElementById('noResultsTerm');
   const dragHint = document.getElementById('dragHint');
 
@@ -1551,15 +1573,37 @@ if ('serviceWorker' in navigator) {
       });
       console.log('SW registered:', reg.scope);
 
+      // ពិនិត្យ update រាល់ ៦០ វិនាទី
+      setInterval(() => reg.update().catch(()=>{}), 60000);
+
+      // ពេល SW ថ្មីរកឃើញ
       reg.addEventListener('updatefound', () => {
         const newWorker = reg.installing;
         if (!newWorker) return;
+
         newWorker.addEventListener('statechange', () => {
           if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            toast('មាន version ថ្មី — សូម reload','ok');
+            // បង្ហាញ toast update
+            const ut = document.getElementById('updateToast');
+            if (ut) ut.classList.add('show');
+
+            // ប្រាប់ SW ឲ្យ activate ភ្លាម
+            newWorker.postMessage('SKIP_WAITING');
+
+            // Auto-reload បន្ទាប់ពី ១.២ វិនាទី
+            setTimeout(() => location.reload(), 1200);
           }
         });
       });
+
+      // បើ SW ថ្មី activate រួច → reload ម្តង
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        location.reload();
+      });
+
     } catch (err) {
       console.warn('SW registration failed:', err);
     }
