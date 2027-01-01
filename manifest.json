@@ -1,0 +1,26 @@
+{
+  "name": "PDF Vault",
+  "short_name": "PDF Vault",
+  "description": "ផ្ទុក PDF ក្នុង Browser ដោយសុវត្ថិភាព",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#0b1220",
+  "lang": "km",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
