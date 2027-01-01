@@ -29,11 +29,9 @@
     --success:#34d399;
     --danger:#f87171;
     --warning:#fbbf24;
-    --tg:#2AABEE;
     --grad-accent:linear-gradient(135deg,#5eead4 0%,#38bdf8 55%,#a78bfa 100%);
     --grad-danger:linear-gradient(135deg,#f87171,#ef4444);
     --grad-success:linear-gradient(135deg,#34d399,#10b981);
-    --grad-tg:linear-gradient(135deg,#2AABEE,#229ED9);
     --shadow-sm:0 4px 14px rgba(0,0,0,.25);
     --shadow-md:0 10px 30px rgba(0,0,0,.35);
     --shadow-lg:0 24px 60px rgba(0,0,0,.5);
@@ -147,8 +145,6 @@
   button.primary:hover{box-shadow:0 12px 28px rgba(56,189,248,.45)}
   button.success{background:var(--grad-success);color:#04121f;box-shadow:0 8px 22px rgba(52,211,153,.3)}
   button.danger{background:var(--grad-danger);color:#fff;box-shadow:0 8px 22px rgba(248,113,113,.3)}
-  button.telegram{background:var(--grad-tg);color:#fff;box-shadow:0 8px 22px rgba(42,171,238,.35)}
-  button.telegram:hover{box-shadow:0 12px 28px rgba(42,171,238,.5)}
   button.ghost{background:rgba(255,255,255,.04);border:1px solid var(--border)}
   button.ghost:hover{background:rgba(255,255,255,.09)}
   button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -319,7 +315,6 @@
   .bcard .bicon svg{width:28px;height:28px;color:#04121f}
   .bcard.backup .bicon{background:var(--grad-success)}
   .bcard.restore .bicon{background:var(--grad-accent)}
-  .bcard.telegram .bicon{background:var(--grad-tg)}
   .bcard.dangerzone .bicon{background:var(--grad-danger)}
   .bcard h3{font-size:1.02rem;font-weight:800}
   .bcard p{color:var(--muted);font-size:.83rem;line-height:1.65;flex:1}
@@ -347,15 +342,6 @@
   .restore-drop .rd-icon svg{width:22px;height:22px;color:#04121f}
   .restore-drop .rd-title{font-weight:800;font-size:.92rem}
   .restore-drop .rd-hint{font-size:.78rem;color:var(--muted)}
-
-  .tg-info{
-    margin-top:6px;font-size:.76rem;color:var(--muted);line-height:1.6;
-    background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.25);
-    border-radius:10px;padding:10px 12px;
-    display:flex;gap:8px;align-items:flex-start;
-  }
-  .tg-info svg{width:15px;height:15px;color:var(--tg);flex-shrink:0;margin-top:2px}
-  .tg-info b{color:var(--tg);font-weight:700}
 
   #toast{
     position:fixed;bottom:calc(env(safe-area-inset-bottom) + 26px);
@@ -549,23 +535,10 @@
         </div>
         <h3>Backup ទាំងអស់</h3>
         <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
-        <div class="btn-row">
-          <button class="success" id="btnBackup">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            បង្កើត Backup
-          </button>
-          <button class="telegram" id="btnShareTg">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-            Share ទៅ Telegram
-          </button>
-        </div>
-        <div class="tg-info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <div>
-            <b>ទូរស័ព្ទ៖</b> បើក share sheet → ជ្រើស Telegram → ផ្ញើឯកសារ .json ផ្ទាល់។<br>
-            <b>Windows៖</b> ទាញយកឯកសារ → បើក Telegram Desktop → អូសទម្លាក់។
-          </div>
-        </div>
+        <button class="success" id="btnBackup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          បង្កើត Backup
+        </button>
       </div>
 
       <div class="bcard restore">
@@ -637,8 +610,6 @@ let db = null;
 const meta = loadMeta();
 let renamingId = null;
 let searchQuery = '';
-let lastBackupBlob = null;
-let lastBackupName = null;
 
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -996,120 +967,39 @@ document.getElementById('renameInput').addEventListener('keydown', e=>{
   if(e.key==='Escape') closeRename();
 });
 
-async function buildBackup(){
-  if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return null; }
-  const payload = {
-    app:'PDFVault', version:1,
-    exportedAt:new Date().toISOString(),
-    count:meta.length, items:[]
-  };
-  for(const m of meta){
-    const blob = await idbGet(m.id);
-    if(!blob) continue;
-    const b64 = await blobToBase64(blob);
-    payload.items.push({
-      id:m.id, name:m.name, size:m.size,
-      added:m.added, type:m.type, data:b64
-    });
-  }
-  const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
-  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
-  const name = `pdfvault-backup-${stamp}.json`;
-  return {blob, name, count:payload.items.length};
-}
-
 document.getElementById('btnBackup').onclick = async ()=>{
+  if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return; }
   const btn = document.getElementById('btnBackup');
   btn.disabled = true;
   const oldText = btn.innerHTML;
   btn.textContent = 'កំពុងបង្កើត...';
   try{
-    const b = await buildBackup();
-    if(!b) return;
-    lastBackupBlob = b.blob;
-    lastBackupName = b.name;
-    const url = URL.createObjectURL(b.blob);
+    const payload = {
+      app:'PDFVault', version:1,
+      exportedAt:new Date().toISOString(),
+      count:meta.length, items:[]
+    };
+    for(const m of meta){
+      const blob = await idbGet(m.id);
+      if(!blob) continue;
+      const b64 = await blobToBase64(blob);
+      payload.items.push({
+        id:m.id, name:m.name, size:m.size,
+        added:m.added, type:m.type, data:b64
+      });
+    }
+    const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
     a.href = url;
-    a.download = b.name;
+    a.download = `pdfvault-backup-${stamp}.json`;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
-    toast(`Backup រួចរាល់ (${b.count} ឯកសារ)`,'ok');
+    toast(`Backup រួចរាល់ (${payload.items.length} ឯកសារ)`,'ok');
   }catch(e){
     console.error(e);
     toast('Backup បរាជ័យ','error');
-  }finally{
-    btn.disabled = false;
-    btn.innerHTML = oldText;
-  }
-};
-
-/* ===== Share ទៅ Telegram (Smart per platform) ===== */
-document.getElementById('btnShareTg').onclick = async ()=>{
-  const btn = document.getElementById('btnShareTg');
-  btn.disabled = true;
-  const oldText = btn.innerHTML;
-  btn.textContent = 'កំពុងរៀបចំ...';
-  try{
-    let blob = lastBackupBlob;
-    let name  = lastBackupName;
-    if(!blob){
-      const b = await buildBackup();
-      if(!b) return;
-      blob = b.blob; name = b.name;
-      lastBackupBlob = blob; lastBackupName = name;
-    }
-
-    const file = new File([blob], name, {type:'application/json'});
-
-    /* ១) Web Share API (ទូរស័ព្ទ – Android/iOS) */
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      try{
-        await navigator.share({
-          files:[file],
-          title:'PDF Vault Backup',
-          text:'Backup ពី PDF Vault'
-        });
-        toast('បានចែករំលែករួចរាល់','ok');
-        return;
-      }catch(err){
-        if(err && err.name === 'AbortError') return;
-      }
-    }
-
-    /* ២) Mobile fallback – បើក Telegram app */
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if(isMobile){
-      try{
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        a.click();
-        setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
-      }catch(e){}
-      setTimeout(()=>{
-        window.location.href = 'tg://resolve?domain=telegram';
-      }, 800);
-      toast('ទាញយករួច • សូមបើក Telegram ហើយបញ្ជូនឯកសារ','ok');
-      return;
-    }
-
-    /* ៣) Windows desktop fallback – ទាញយក + បើក Telegram Web */
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(url), 60000);
-
-    setTimeout(()=>{
-      window.open('https://web.telegram.org/k/', '_blank', 'noopener');
-    }, 400);
-
-    toast('ទាញយករួច • សូមអូសទម្លាក់ក្នុង Telegram','ok');
-  }catch(e){
-    console.error(e);
-    toast('Share បរាជ័យ','error');
   }finally{
     btn.disabled = false;
     btn.innerHTML = oldText;
@@ -1234,7 +1124,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v10';
+        const CACHE = 'pdfvault-v11';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
