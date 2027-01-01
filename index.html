@@ -63,18 +63,21 @@
   }
   .brand{display:flex;align-items:center;gap:12px}
   .brand-logo{
-    width:46px;height:46px;border-radius:14px;
+    width:52px;height:52px;border-radius:14px;
     background:var(--grad-accent);
     display:grid;place-items:center;
     box-shadow:0 10px 30px rgba(56,189,248,.35),inset 0 1px 0 rgba(255,255,255,.4);
-    position:relative;overflow:hidden;
+    position:relative;overflow:hidden;flex-shrink:0;
+  }
+  .brand-logo img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    border-radius:inherit;
   }
   .brand-logo::after{
     content:"";position:absolute;inset:0;
-    background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),transparent 55%);
-    pointer-events:none;
+    background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 55%);
+    pointer-events:none;border-radius:inherit;
   }
-  .brand-logo svg{width:26px;height:26px;color:#06121f;position:relative;z-index:1}
   .brand-text h1{
     font-size:1.18rem;font-weight:800;letter-spacing:.2px;
     background:linear-gradient(90deg,#eaf1ff,#a9c4ff);
@@ -409,7 +412,7 @@
 
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px}
-    .brand-logo{width:42px;height:42px;border-radius:12px}
+    .brand-logo{width:46px;height:46px;border-radius:12px}
     .brand-text h1{font-size:1.05rem}
     .tab{padding:11px 8px;font-size:.8rem;min-width:96px}
     .tab .count{font-size:.65rem;padding:1px 6px}
@@ -425,11 +428,7 @@
   <header>
     <div class="brand">
       <div class="brand-logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="9" y1="15" x2="15" y2="15"/>
-        </svg>
+        <img src="icon-512.png" alt="PDF Vault">
       </div>
       <div class="brand-text">
         <h1>PDF Vault</h1>
@@ -1073,7 +1072,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v6';
+        const CACHE = 'pdfvault-v7';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
