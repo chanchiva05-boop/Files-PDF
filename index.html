@@ -1346,14 +1346,16 @@ document.getElementById('fabUpload').onclick = ()=>{
   setTimeout(()=> fi.click(), 250);
 };
 
-/* ================= Drag & Drop Reorder (Pointer Events + Auto-Scroll) ================= */
+/* ================= Drag & Drop Reorder (Pointer Events + Auto-Scroll v2) ================= */
 let dragState = null;
 let scrollRAF = null;
 let scrollDir = 0;
 let scrollSpeed = 0;
+let lastPointerY = 0;
 
-const EDGE_ZONE = 90;
-const MAX_SPEED = 22;
+const EDGE_ZONE = 100;
+const MAX_SPEED = 24;
+const MIN_SPEED = 6;
 
 const scrollEdgeTop = document.getElementById('scrollEdgeTop');
 const scrollEdgeBottom = document.getElementById('scrollEdgeBottom');
@@ -1382,23 +1384,35 @@ function autoScrollTick(){
     stopAutoScroll();
     return;
   }
+
+  const { dir, speed } = computeAutoScroll(lastPointerY);
+  if(dir === 0){
+    stopAutoScroll();
+    return;
+  }
+  scrollDir = dir;
+  scrollSpeed = speed;
+  scrollEdgeTop.classList.toggle('show', dir < 0);
+  scrollEdgeBottom.classList.toggle('show', dir > 0);
+
   window.scrollBy(0, scrollDir * scrollSpeed);
 
   if(dragState.lastPointer){
-    updateDragTarget(dragState.lastPointer.x, dragState.lastPointer.y);
+    updateDragTarget(dragState.lastPointer.x, lastPointerY);
   }
+
   scrollRAF = requestAnimationFrame(autoScrollTick);
 }
 
 function computeAutoScroll(y){
   const vh = window.innerHeight;
   if(y < EDGE_ZONE){
-    const ratio = (EDGE_ZONE - y) / EDGE_ZONE;
-    return { dir:-1, speed: Math.max(4, MAX_SPEED * ratio) };
+    const ratio = Math.min(1, (EDGE_ZONE - y) / EDGE_ZONE);
+    return { dir:-1, speed: MIN_SPEED + (MAX_SPEED - MIN_SPEED) * ratio };
   }
   if(y > vh - EDGE_ZONE){
-    const ratio = (y - (vh - EDGE_ZONE)) / EDGE_ZONE;
-    return { dir:1, speed: Math.max(4, MAX_SPEED * ratio) };
+    const ratio = Math.min(1, (y - (vh - EDGE_ZONE)) / EDGE_ZONE);
+    return { dir:1, speed: MIN_SPEED + (MAX_SPEED - MIN_SPEED) * ratio };
   }
   return { dir:0, speed:0 };
 }
@@ -1429,11 +1443,15 @@ function setupDragAndDrop(){
       active: false,
       lastPointer: { x:e.clientX, y:e.clientY }
     };
+    lastPointerY = e.clientY;
 
     handle.setPointerCapture(e.pointerId);
     handle.addEventListener('pointermove', onPointerMove);
     handle.addEventListener('pointerup', onPointerUp);
     handle.addEventListener('pointercancel', onPointerUp);
+
+    const { dir, speed } = computeAutoScroll(e.clientY);
+    if(dir !== 0) startAutoScroll(dir, speed);
   });
 
   function createGhost(m, x, y){
@@ -1474,6 +1492,7 @@ function setupDragAndDrop(){
   function onPointerMove(e){
     if(!dragState || e.pointerId !== dragState.pointerId) return;
     dragState.lastPointer = { x:e.clientX, y:e.clientY };
+    lastPointerY = e.clientY;
 
     const dx = e.clientX - dragState.startX;
     const dy = e.clientY - dragState.startY;
@@ -1597,7 +1616,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v14';
+        const CACHE = 'pdfvault-v15';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
