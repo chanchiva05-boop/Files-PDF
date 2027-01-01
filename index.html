@@ -348,13 +348,14 @@
   .restore-drop .rd-title{font-weight:800;font-size:.92rem}
   .restore-drop .rd-hint{font-size:.78rem;color:var(--muted)}
 
-  .tg-hint{
-    font-size:.76rem;color:var(--muted);line-height:1.6;
+  .tg-info{
+    margin-top:6px;font-size:.76rem;color:var(--muted);line-height:1.6;
     background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.25);
     border-radius:10px;padding:10px 12px;
     display:flex;gap:8px;align-items:flex-start;
   }
-  .tg-hint svg{width:15px;height:15px;color:var(--tg);flex-shrink:0;margin-top:2px}
+  .tg-info svg{width:15px;height:15px;color:var(--tg);flex-shrink:0;margin-top:2px}
+  .tg-info b{color:var(--tg);font-weight:700}
 
   #toast{
     position:fixed;bottom:calc(env(safe-area-inset-bottom) + 26px);
@@ -557,6 +558,13 @@
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
             Share ទៅ Telegram
           </button>
+        </div>
+        <div class="tg-info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <b>ទូរស័ព្ទ៖</b> បើក share sheet → ជ្រើស Telegram → ផ្ញើឯកសារ .json ផ្ទាល់។<br>
+            <b>Windows៖</b> ទាញយកឯកសារ → បើក Telegram Desktop → អូសទម្លាក់។
+          </div>
         </div>
       </div>
 
@@ -1036,6 +1044,7 @@ document.getElementById('btnBackup').onclick = async ()=>{
   }
 };
 
+/* ===== Share ទៅ Telegram (Smart per platform) ===== */
 document.getElementById('btnShareTg').onclick = async ()=>{
   const btn = document.getElementById('btnShareTg');
   btn.disabled = true;
@@ -1050,8 +1059,10 @@ document.getElementById('btnShareTg').onclick = async ()=>{
       blob = b.blob; name = b.name;
       lastBackupBlob = blob; lastBackupName = name;
     }
+
     const file = new File([blob], name, {type:'application/json'});
 
+    /* ១) Web Share API (ទូរស័ព្ទ – Android/iOS) */
     if(navigator.canShare && navigator.canShare({files:[file]})){
       try{
         await navigator.share({
@@ -1059,31 +1070,43 @@ document.getElementById('btnShareTg').onclick = async ()=>{
           title:'PDF Vault Backup',
           text:'Backup ពី PDF Vault'
         });
-        toast('បានបញ្ជូនទៅ Telegram/Share','ok');
+        toast('បានចែករំលែករួចរាល់','ok');
         return;
       }catch(err){
         if(err && err.name === 'AbortError') return;
       }
     }
 
-    const url = URL.createObjectURL(blob);
+    /* ២) Mobile fallback – បើក Telegram app */
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if(isMobile){
-      const tgUrl = 'tg://msg?text=' + encodeURIComponent('PDF Vault Backup: ' + name);
-      window.location.href = tgUrl;
+      try{
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
+      }catch(e){}
       setTimeout(()=>{
-        toast('សូមជ្រើសឯកសារ backup ដើម្បីបញ្ជូន ឬចម្លង link','ok');
-      }, 300);
-      setTimeout(()=>URL.revokeObjectURL(url), 120000);
-    }else{
-      window.open('https://web.telegram.org/k/', '_blank');
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.click();
-      toast('បានទាញយកឯកសារ • សូមអូសទម្លាក់ក្នុង Telegram','ok');
-      setTimeout(()=>URL.revokeObjectURL(url), 120000);
+        window.location.href = 'tg://resolve?domain=telegram';
+      }, 800);
+      toast('ទាញយករួច • សូមបើក Telegram ហើយបញ្ជូនឯកសារ','ok');
+      return;
     }
+
+    /* ៣) Windows desktop fallback – ទាញយក + បើក Telegram Web */
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+
+    setTimeout(()=>{
+      window.open('https://web.telegram.org/k/', '_blank', 'noopener');
+    }, 400);
+
+    toast('ទាញយករួច • សូមអូសទម្លាក់ក្នុង Telegram','ok');
   }catch(e){
     console.error(e);
     toast('Share បរាជ័យ','error');
@@ -1211,7 +1234,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v9';
+        const CACHE = 'pdfvault-v10';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
