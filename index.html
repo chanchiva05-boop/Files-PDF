@@ -262,6 +262,7 @@
     transition:all .3s var(--ease);
     animation:cardIn .4s var(--ease) backwards;
     position:relative;overflow:hidden;cursor:pointer;
+    touch-action:manipulation;
   }
   .card::before{
     content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
@@ -460,6 +461,65 @@
   .fab:active{transform:scale(.95)}
   @media(min-width:721px){.fab{display:none}}
 
+  /* ===== Drag & Drop ===== */
+  .card.dragging{
+    opacity:.35;
+    transform:scale(.97);
+    cursor:grabbing;
+    pointer-events:none;
+  }
+  .card.drag-over{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(94,234,212,.28),var(--shadow-md);
+  }
+  .card.drag-over::before{opacity:1}
+  .card .drag-handle{
+    position:absolute;top:8px;right:8px;z-index:3;
+    width:30px;height:30px;border-radius:9px;padding:0;
+    background:rgba(0,0,0,.4);color:var(--muted);
+    display:grid;place-items:center;cursor:grab;
+    border:1px solid var(--border);
+    opacity:.65;transition:all .2s;
+    touch-action:none;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .card .drag-handle:hover{opacity:1;background:rgba(0,0,0,.6);color:var(--accent)}
+  .card .drag-handle:active{cursor:grabbing;transform:scale(.94)}
+  .card .drag-handle svg{width:15px;height:15px;pointer-events:none}
+  .card .drag-handle::after{
+    content:"";position:absolute;inset:-8px;border-radius:14px;
+  }
+  .card.pinned .drag-handle{top:8px;right:8px}
+
+  /* Drag ghost សម្រាប់ touch */
+  .drag-ghost{
+    position:fixed;z-index:9998;pointer-events:none;
+    width:240px;border-radius:var(--radius);
+    background:var(--surface-solid);
+    border:1px solid var(--accent);
+    box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 3px rgba(94,234,212,.25);
+    padding:12px;display:flex;align-items:center;gap:10px;
+    transform:translate(-50%,-50%) rotate(-2deg) scale(1.03);
+    opacity:.95;transition:transform .1s;
+    font-size:.82rem;font-weight:700;
+    max-width:60vw;
+  }
+  .drag-ghost .dg-icon{
+    width:36px;height:36px;border-radius:10px;flex-shrink:0;
+    background:var(--grad-accent);display:grid;place-items:center;
+  }
+  .drag-ghost .dg-icon svg{width:20px;height:20px;color:#04121f}
+  .drag-ghost .dg-name{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  .drag-hint{
+    font-size:.74rem;color:var(--muted-2);
+    text-align:center;margin:4px 0 14px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .drag-hint svg{width:14px;height:14px}
+
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
     .brand-logo{width:46px;height:46px;border-radius:12px}
@@ -490,6 +550,9 @@
     .rbox .btns button{height:44px}
     .restore-drop{padding:18px 14px}
     .card .pin-badge{font-size:.6rem;padding:3px 7px;top:7px;left:7px}
+    .card .drag-handle{width:28px;height:28px;top:6px;right:6px}
+    .card .drag-handle svg{width:14px;height:14px}
+    .drag-ghost{width:200px;font-size:.76rem;padding:10px}
   }
 
   @media(max-width:360px){
@@ -545,6 +608,14 @@
 
     <div class="search-info" id="searchInfo"></div>
     <div class="stats" id="stats"></div>
+    <div class="drag-hint" id="dragHint" style="display:none">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/>
+        <circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>
+        <circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>
+      </svg>
+      ទាញប៊ូតុង <b style="color:var(--accent)">⋮⋮</b> លើកាត ដើម្បីផ្លាស់ប្ដូរទីតាំង
+    </div>
     <div id="listContainer"></div>
     <div id="empty" class="empty" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
@@ -583,7 +654,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </div>
         <h3>Backup ទាំងអស់</h3>
-        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename និងស្ថានភាព Pin។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
+        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename ស្ថានភាព Pin និងលំដាប់ទីតាំង។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
         <button class="success" id="btnBackup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           បង្កើត Backup
@@ -595,7 +666,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <h3>Restore ពី Backup</h3>
-        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារ និងស្ថានភាព Pin នឹងត្រូវបានរក្សាទុកដដែល។</p>
+        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារ ស្ថានភាព Pin និងលំដាប់ទីតាំង នឹងត្រូវបានរក្សាទុកដដែល។</p>
         <div class="restore-drop" id="restoreDrop">
           <div class="rd-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -660,6 +731,7 @@ const meta = loadMeta();
 let renamingId = null;
 let searchQuery = '';
 
+/* ================= IndexedDB ================= */
 function openDB(){
   return new Promise((resolve,reject)=>{
     const req = indexedDB.open(DB_NAME,1);
@@ -705,10 +777,16 @@ function idbClear(){
   });
 }
 
+/* ================= Metadata ================= */
 function loadMeta(){
   try{
     const arr = JSON.parse(localStorage.getItem(LS_KEY)) || [];
-    return arr.map(x=>({ ...x, pinned: !!x.pinned, pinnedAt: x.pinnedAt || 0 }));
+    return arr.map((x,i)=>({
+      ...x,
+      pinned: !!x.pinned,
+      pinnedAt: x.pinnedAt || 0,
+      order: typeof x.order === 'number' ? x.order : i
+    }));
   }catch{ return []; }
 }
 function saveMeta(){
@@ -763,6 +841,7 @@ function highlightMatch(name, query){
   }catch{ return safe; }
 }
 
+/* ================= Tabs ================= */
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.onclick = ()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -777,6 +856,7 @@ function switchTab(name){
   if(t) t.click();
 }
 
+/* ================= Search ================= */
 const searchInput = document.getElementById('searchInput');
 const searchClear = document.getElementById('searchClear');
 const searchInfo  = document.getElementById('searchInfo');
@@ -803,6 +883,7 @@ searchClear.onclick = ()=>{
   searchInput.focus();
 };
 
+/* ================= Add Files ================= */
 async function addFiles(fileList){
   const files = [...fileList].filter(f=>
     f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
@@ -815,6 +896,8 @@ async function addFiles(fileList){
   bar.style.width = '0%';
 
   let ok = 0;
+  let nextOrder = meta.length ? Math.max(...meta.map(m=>m.order||0)) + 1 : 0;
+
   for(let i=0;i<files.length;i++){
     const f = files[i];
     const id = uid();
@@ -823,7 +906,8 @@ async function addFiles(fileList){
       meta.push({
         id, name:f.name, size:f.size,
         added:Date.now(), type:f.type || 'application/pdf',
-        pinned:false, pinnedAt:0
+        pinned:false, pinnedAt:0,
+        order: nextOrder++
       });
       ok++;
     }catch(e){
@@ -844,6 +928,7 @@ async function addFiles(fileList){
   }, 600);
 }
 
+/* ================= Icons ================= */
 const ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>';
 const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
@@ -851,7 +936,9 @@ const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
 const ICON_PIN_FILLED = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+const ICON_GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 
+/* ================= Card ================= */
 function buildCard(m, i){
   const card = document.createElement('div');
   card.className = 'card' + (m.pinned ? ' pinned' : '');
@@ -860,6 +947,7 @@ function buildCard(m, i){
   card.title = 'ចុចដើម្បីបើកក្នុង Chrome';
   card.innerHTML = `
     <div class="pin-badge">${ICON_PIN_FILLED} Pin</div>
+    <button class="drag-handle" type="button" title="ទាញដើម្បីផ្លាស់ទី" aria-label="ទាញ">${ICON_GRIP}</button>
     <div class="thumb placeholder">${ICON_PDF}</div>
     <div class="name" title="${escapeHtml(m.name)}">${highlightMatch(m.name, searchQuery)}</div>
     <div class="meta">
@@ -878,6 +966,7 @@ function buildCard(m, i){
   return card;
 }
 
+/* ================= Render ================= */
 function render(){
   const container = document.getElementById('listContainer');
   const empty = document.getElementById('empty');
@@ -886,6 +975,7 @@ function render(){
   const tabCount = document.getElementById('tabCount');
   const headerBadge = document.getElementById('headerBadge');
   const noResultsTerm = document.getElementById('noResultsTerm');
+  const dragHint = document.getElementById('dragHint');
 
   container.innerHTML = '';
   const total = meta.reduce((s,m)=>s+m.size,0);
@@ -925,6 +1015,7 @@ function render(){
   if(!meta.length){
     empty.style.display='block';
     noResults.style.display='none';
+    dragHint.style.display='none';
     return;
   }
   empty.style.display='none';
@@ -932,12 +1023,16 @@ function render(){
   if(!filtered.length){
     noResults.style.display='block';
     noResultsTerm.textContent = searchQuery;
+    dragHint.style.display='none';
     return;
   }
   noResults.style.display='none';
+  dragHint.style.display = filtered.length > 1 ? 'flex' : 'none';
 
-  const pinned = filtered.filter(m=>m.pinned).sort((a,b)=>(b.pinnedAt||0)-(a.pinnedAt||0));
-  const regular = filtered.filter(m=>!m.pinned).sort((a,b)=>b.added-a.added);
+  const pinned = filtered.filter(m=>m.pinned)
+    .sort((a,b)=>(a.order||0)-(b.order||0));
+  const regular = filtered.filter(m=>!m.pinned)
+    .sort((a,b)=>(a.order||0)-(b.order||0));
 
   if(pinned.length){
     const lbl = document.createElement('div');
@@ -946,6 +1041,7 @@ function render(){
     container.appendChild(lbl);
     const g = document.createElement('div');
     g.className = 'grid';
+    g.dataset.group = 'pinned';
     pinned.forEach((m,i)=> g.appendChild(buildCard(m,i)));
     container.appendChild(g);
   }
@@ -959,11 +1055,13 @@ function render(){
     }
     const g = document.createElement('div');
     g.className = 'grid';
+    g.dataset.group = 'regular';
     regular.forEach((m,i)=> g.appendChild(buildCard(m, i + pinned.length)));
     container.appendChild(g);
   }
 }
 
+/* ================= Card Actions ================= */
 document.getElementById('listContainer').addEventListener('click', async e=>{
   const btn = e.target.closest('button[data-act]');
   const card = e.target.closest('.card');
@@ -990,6 +1088,9 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
 function togglePin(m){
   m.pinned = !m.pinned;
   m.pinnedAt = m.pinned ? Date.now() : 0;
+  // ដាក់ order ថ្មីនៅចុងក្រោយនៃ group ថ្មី
+  const group = meta.filter(x=>!!x.pinned === m.pinned && x.id !== m.id);
+  m.order = group.length ? Math.max(...group.map(x=>x.order||0)) + 1 : 0;
   saveMeta();
   render();
   toast(m.pinned ? '📌 Pin រួចរាល់' : 'ដក Pin រួចរាល់', 'ok');
@@ -1027,6 +1128,7 @@ async function deleteFile(m){
   toast('លុបរួចរាល់','ok');
 }
 
+/* ================= Rename ================= */
 function openRename(m){
   renamingId = m.id;
   const inp = document.getElementById('renameInput');
@@ -1067,6 +1169,7 @@ document.getElementById('renameInput').addEventListener('keydown', e=>{
   if(e.key==='Escape') closeRename();
 });
 
+/* ================= Backup ================= */
 document.getElementById('btnBackup').onclick = async ()=>{
   if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return; }
   const btn = document.getElementById('btnBackup');
@@ -1075,7 +1178,7 @@ document.getElementById('btnBackup').onclick = async ()=>{
   btn.textContent = 'កំពុងបង្កើត...';
   try{
     const payload = {
-      app:'PDFVault', version:1,
+      app:'PDFVault', version:2,
       exportedAt:new Date().toISOString(),
       count:meta.length, items:[]
     };
@@ -1086,7 +1189,8 @@ document.getElementById('btnBackup').onclick = async ()=>{
       payload.items.push({
         id:m.id, name:m.name, size:m.size,
         added:m.added, type:m.type, data:b64,
-        pinned: !!m.pinned, pinnedAt: m.pinnedAt || 0
+        pinned: !!m.pinned, pinnedAt: m.pinnedAt || 0,
+        order: typeof m.order === 'number' ? m.order : 0
       });
     }
     const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
@@ -1107,6 +1211,7 @@ document.getElementById('btnBackup').onclick = async ()=>{
   }
 };
 
+/* ================= Restore ================= */
 function handleRestoreFile(file){
   if(!file) return;
   if(!(file.name.toLowerCase().endsWith('.json') || file.type === 'application/json')){
@@ -1121,6 +1226,8 @@ function handleRestoreFile(file){
         throw new Error('ឯកសារ backup មិនត្រឹមត្រូវ');
 
       let added=0, skipped=0;
+      let nextOrder = meta.length ? Math.max(...meta.map(m=>m.order||0)) + 1 : 0;
+
       for(const it of payload.items){
         if(meta.some(m=>m.id===it.id)){ skipped++; continue; }
         const blob = base64ToBlob(it.data, it.type || 'application/pdf');
@@ -1128,7 +1235,8 @@ function handleRestoreFile(file){
         meta.push({
           id:it.id, name:it.name, size:it.size,
           added:it.added || Date.now(), type:it.type,
-          pinned: !!it.pinned, pinnedAt: it.pinnedAt || 0
+          pinned: !!it.pinned, pinnedAt: it.pinnedAt || 0,
+          order: typeof it.order === 'number' ? it.order : nextOrder++
         });
         added++;
       }
@@ -1172,6 +1280,7 @@ restoreDrop.addEventListener('drop', e=>{
   if(f) handleRestoreFile(f);
 });
 
+/* ================= Clear All ================= */
 document.getElementById('btnClearAll').onclick = async ()=>{
   if(!meta.length) return;
   if(!confirm('លុបឯកសារទាំងអស់? (មិនអាចស្តារវិញបានទេ)')) return;
@@ -1182,6 +1291,7 @@ document.getElementById('btnClearAll').onclick = async ()=>{
   toast('លុបរួចរាល់','ok');
 };
 
+/* ================= Upload ================= */
 const dz = document.getElementById('dropzone');
 const fi = document.getElementById('fileInput');
 dz.onclick = ()=> fi.click();
@@ -1201,6 +1311,168 @@ document.getElementById('fabUpload').onclick = ()=>{
   setTimeout(()=> fi.click(), 250);
 };
 
+/* ================= Drag & Drop Reorder (Pointer Events) ================= */
+let dragState = null;
+
+function setupDragAndDrop(){
+  const container = document.getElementById('listContainer');
+
+  // ចាប់ផ្តើមទាញពី drag-handle
+  container.addEventListener('pointerdown', e=>{
+    const handle = e.target.closest('.drag-handle');
+    if(!handle) return;
+    const card = handle.closest('.card');
+    if(!card) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const rect = card.getBoundingClientRect();
+    dragState = {
+      id: card.dataset.id,
+      card,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      ghost: null,
+      overCard: null,
+      active: false
+    };
+
+    handle.setPointerCapture(e.pointerId);
+    handle.addEventListener('pointermove', onPointerMove);
+    handle.addEventListener('pointerup', onPointerUp);
+    handle.addEventListener('pointercancel', onPointerUp);
+  });
+
+  function createGhost(m, x, y){
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-ghost';
+    ghost.innerHTML = `
+      <div class="dg-icon">${ICON_PDF}</div>
+      <div class="dg-name">${escapeHtml(m.name)}</div>
+    `;
+    ghost.style.left = x+'px';
+    ghost.style.top = y+'px';
+    document.body.appendChild(ghost);
+    return ghost;
+  }
+
+  function onPointerMove(e){
+    if(!dragState || e.pointerId !== dragState.pointerId) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+
+    // ចាប់ផ្តើមទាញបន្ទាប់ពីផ្លាស់ទី 5px
+    if(!dragState.active){
+      if(Math.hypot(dx, dy) < 5) return;
+      dragState.active = true;
+      dragState.card.classList.add('dragging');
+      const m = meta.find(x=>x.id===dragState.id);
+      dragState.ghost = createGhost(m, e.clientX, e.clientY);
+    }
+
+    // ផ្លាស់ទី ghost
+    if(dragState.ghost){
+      dragState.ghost.style.left = e.clientX+'px';
+      dragState.ghost.style.top = e.clientY+'px';
+    }
+
+    // រកកាតដែលនៅក្រោម pointer
+    if(dragState.ghost) dragState.ghost.style.display = 'none';
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if(dragState.ghost) dragState.ghost.style.display = '';
+    const card = el ? el.closest('.card') : null;
+
+    const prev = dragState.overCard;
+    if(prev && prev !== card) prev.classList.remove('drag-over');
+
+    if(card && card !== dragState.card){
+      // ពិនិត្យ group តែមួយ
+      const src = meta.find(x=>x.id===dragState.id);
+      const tgt = meta.find(x=>x.id===card.dataset.id);
+      if(src && tgt && (!!src.pinned === !!tgt.pinned)){
+        card.classList.add('drag-over');
+        dragState.overCard = card;
+      }else{
+        dragState.overCard = null;
+      }
+    }else{
+      dragState.overCard = null;
+    }
+  }
+
+  function onPointerUp(e){
+    if(!dragState || e.pointerId !== dragState.pointerId) return;
+
+    const handle = e.target.closest('.drag-handle');
+    if(handle){
+      handle.removeEventListener('pointermove', onPointerMove);
+      handle.removeEventListener('pointerup', onPointerUp);
+      handle.removeEventListener('pointercancel', onPointerUp);
+      try{ handle.releasePointerCapture(e.pointerId); }catch{}
+    }
+
+    const state = dragState;
+    dragState = null;
+
+    state.card.classList.remove('dragging');
+    if(state.ghost) state.ghost.remove();
+    document.querySelectorAll('.card.drag-over')
+      .forEach(c=>c.classList.remove('drag-over'));
+
+    if(!state.active) return;
+
+    // បើមាន target ច្បាស់លាស់ ធ្វើ reorder
+    if(state.overCard){
+      reorderFiles(state.id, state.overCard.dataset.id);
+      return;
+    }
+
+    // បើគ្មាន target សូមពិនិត្យទីតាំង pointer ធៀបនឹងកាតទាំងអស់
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const card = el ? el.closest('.card') : null;
+    if(card && card.dataset.id !== state.id){
+      const src = meta.find(x=>x.id===state.id);
+      const tgt = meta.find(x=>x.id===card.dataset.id);
+      if(src && tgt && (!!src.pinned === !!tgt.pinned)){
+        reorderFiles(state.id, card.dataset.id);
+      }
+    }
+  }
+}
+
+/* ================= Reorder Logic ================= */
+function reorderFiles(srcId, targetId){
+  if(srcId === targetId) return;
+  const src = meta.find(m=>m.id===srcId);
+  const tgt = meta.find(m=>m.id===targetId);
+  if(!src || !tgt) return;
+
+  if(!!src.pinned !== !!tgt.pinned){
+    toast('មិនអាចឆ្លងរវាង Pin និងធម្មតាបានទេ','error');
+    return;
+  }
+
+  const group = meta.filter(m=>!!m.pinned === !!src.pinned)
+    .sort((a,b)=>(a.order||0)-(b.order||0));
+
+  const srcIdx = group.findIndex(m=>m.id===srcId);
+  const tgtIdx = group.findIndex(m=>m.id===targetId);
+  if(srcIdx<0 || tgtIdx<0) return;
+
+  group.splice(srcIdx, 1);
+  group.splice(tgtIdx, 0, src);
+  group.forEach((m,i)=>{ m.order = i; });
+
+  saveMeta();
+  render();
+  toast('ផ្លាស់ទីរួចរាល់','ok');
+}
+
+/* ================= Keyboard ================= */
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape'){
     if(document.getElementById('renameModal').classList.contains('show')) closeRename();
@@ -1212,6 +1484,7 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+/* ================= Init ================= */
 (async function init(){
   try{
     db = await openDB();
@@ -1219,14 +1492,16 @@ document.addEventListener('keydown', e=>{
     toast('មិនអាចបើក IndexedDB បានទេ','error');
     console.error(e);
   }
+  setupDragAndDrop();
   render();
 })();
 
+/* ================= SW & Manifest ================= */
 if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v12';
+        const CACHE = 'pdfvault-v13';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
