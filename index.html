@@ -393,6 +393,17 @@
   .restore-drop .rd-title{font-weight:800;font-size:.92rem}
   .restore-drop .rd-hint{font-size:.78rem;color:var(--muted)}
 
+  .offline-note{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(251,191,36,.12);
+    color:var(--warning);
+    border:1px solid rgba(251,191,36,.3);
+    padding:6px 12px;border-radius:999px;
+    font-size:.74rem;font-weight:700;
+    margin-top:4px;
+  }
+  .offline-note svg{width:13px;height:13px;flex-shrink:0}
+
   #toast{
     position:fixed;bottom:calc(env(safe-area-inset-bottom) + 26px);
     left:50%;transform:translateX(-50%) translateY(140px);
@@ -537,21 +548,6 @@
   }
   .offline-banner.show{display:inline-flex}
   .offline-banner svg{width:14px;height:14px}
-
-  /* ===== Update Toast ===== */
-  .update-toast{
-    position:fixed;bottom:calc(env(safe-area-inset-bottom) + 90px);
-    left:50%;transform:translateX(-50%) translateY(140px);
-    background:var(--grad-accent);color:#04121f;
-    padding:12px 20px;border-radius:14px;
-    font-size:.86rem;font-weight:800;
-    box-shadow:0 12px 30px rgba(56,189,248,.5);
-    z-index:9998;transition:all .4s var(--ease);
-    display:flex;align-items:center;gap:9px;
-    max-width:90vw;
-  }
-  .update-toast.show{transform:translateX(-50%) translateY(0)}
-  .update-toast svg{width:18px;height:18px;flex-shrink:0}
 
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
@@ -701,6 +697,18 @@
         </div>
         <h3>Backup ទាំងអស់</h3>
         <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename ស្ថានភាព Pin និងលំដាប់ទីតាំង។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
+        <div class="offline-note" id="backupOfflineNote" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1" y1="1" x2="23" y2="23"/>
+            <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+            <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+            <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+            <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+          ដំណើរការ offline បាន
+        </div>
         <button class="success" id="btnBackup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           បង្កើត Backup
@@ -713,6 +721,18 @@
         </div>
         <h3>Restore ពី Backup</h3>
         <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារ ស្ថានភាព Pin និងលំដាប់ទីតាំង នឹងត្រូវបានរក្សាទុកដដែល។</p>
+        <div class="offline-note" id="restoreOfflineNote" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1" y1="1" x2="23" y2="23"/>
+            <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+            <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+            <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+            <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+          ដំណើរការ offline បាន
+        </div>
         <div class="restore-drop" id="restoreDrop">
           <div class="rd-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -766,14 +786,6 @@
 </div>
 
 <div id="toast"></div>
-
-<div class="update-toast" id="updateToast">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 12a9 9 0 1 1-3-6.7"/>
-    <polyline points="21 3 21 9 15 9"/>
-  </svg>
-  កំពុង update ទៅ version ថ្មី...
-</div>
 
 <script>
 const LS_KEY   = 'pdfvault_meta_v1';
@@ -1221,13 +1233,15 @@ document.getElementById('renameInput').addEventListener('keydown', e=>{
   if(e.key==='Escape') closeRename();
 });
 
-/* ================= Backup ================= */
+/* ================= Backup (Offline OK) ================= */
 document.getElementById('btnBackup').onclick = async ()=>{
   if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return; }
+
   const btn = document.getElementById('btnBackup');
   btn.disabled = true;
   const oldText = btn.innerHTML;
   btn.textContent = 'កំពុងបង្កើត...';
+
   try{
     const payload = {
       app:'PDFVault', version:2,
@@ -1253,17 +1267,19 @@ document.getElementById('btnBackup').onclick = async ()=>{
     a.download = `pdfvault-backup-${stamp}.json`;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
-    toast(`Backup រួចរាល់ (${payload.items.length} ឯកសារ)`,'ok');
+
+    const offlineNote = navigator.onLine ? '' : ' (offline)';
+    toast(`Backup រួចរាល់${offlineNote} (${payload.items.length} ឯកសារ)`,'ok');
   }catch(e){
     console.error(e);
-    toast('Backup បរាជ័យ','error');
+    toast('Backup បរាជ័យ: '+e.message,'error');
   }finally{
     btn.disabled = false;
     btn.innerHTML = oldText;
   }
 };
 
-/* ================= Restore ================= */
+/* ================= Restore (Offline OK) ================= */
 function handleRestoreFile(file){
   if(!file) return;
   if(!(file.name.toLowerCase().endsWith('.json') || file.type === 'application/json')){
@@ -1294,7 +1310,9 @@ function handleRestoreFile(file){
       }
       saveMeta();
       render();
-      toast(`Restore បាន ${added} ឯកសារ (រំលង ${skipped})`,'ok');
+
+      const offlineNote = navigator.onLine ? '' : ' (offline)';
+      toast(`Restore បាន ${added} ឯកសារ${offlineNote} (រំលង ${skipped})`,'ok');
       if(added) switchTab('files');
     }catch(err){
       console.error(err);
@@ -1533,6 +1551,8 @@ document.addEventListener('keydown', e=>{
 function updateOnlineStatus(){
   const badge = document.getElementById('headerBadge');
   const banner = document.getElementById('offlineBanner');
+  const backupNote = document.getElementById('backupOfflineNote');
+  const restoreNote = document.getElementById('restoreOfflineNote');
   const online = navigator.onLine;
 
   if (badge) {
@@ -1541,6 +1561,8 @@ function updateOnlineStatus(){
       : `<span class="dot" style="background:var(--warning);box-shadow:0 0 10px var(--warning)"></span><span>Offline • ${meta.length} ឯកសារ</span>`;
   }
   if (banner) banner.classList.toggle('show', !online);
+  if (backupNote) backupNote.style.display = online ? 'none' : 'inline-flex';
+  if (restoreNote) restoreNote.style.display = online ? 'none' : 'inline-flex';
 }
 window.addEventListener('online', () => {
   updateOnlineStatus();
@@ -1573,37 +1595,15 @@ if ('serviceWorker' in navigator) {
       });
       console.log('SW registered:', reg.scope);
 
-      // ពិនិត្យ update រាល់ ៦០ វិនាទី
-      setInterval(() => reg.update().catch(()=>{}), 60000);
-
-      // ពេល SW ថ្មីរកឃើញ
       reg.addEventListener('updatefound', () => {
         const newWorker = reg.installing;
         if (!newWorker) return;
-
         newWorker.addEventListener('statechange', () => {
           if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            // បង្ហាញ toast update
-            const ut = document.getElementById('updateToast');
-            if (ut) ut.classList.add('show');
-
-            // ប្រាប់ SW ឲ្យ activate ភ្លាម
-            newWorker.postMessage('SKIP_WAITING');
-
-            // Auto-reload បន្ទាប់ពី ១.២ វិនាទី
-            setTimeout(() => location.reload(), 1200);
+            toast('មាន version ថ្មី — សូម reload','ok');
           }
         });
       });
-
-      // បើ SW ថ្មី activate រួច → reload ម្តង
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing) return;
-        refreshing = true;
-        location.reload();
-      });
-
     } catch (err) {
       console.warn('SW registration failed:', err);
     }
