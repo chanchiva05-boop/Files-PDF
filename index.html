@@ -57,7 +57,6 @@
     min-height:100vh;
     padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 100px);
     overflow-x:hidden;
-    overscroll-behavior-y:contain;
   }
   .wrap{max-width:1120px;margin:0 auto;position:relative}
 
@@ -252,7 +251,7 @@
   .stat-chip b{color:var(--accent);font-weight:800}
   .stat-chip svg{width:15px;height:15px;color:var(--accent)}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;overscroll-behavior:contain}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
   .card{
     background:var(--surface);backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
@@ -492,6 +491,7 @@
   }
   .card.pinned .drag-handle{top:8px;right:8px}
 
+  /* Drag ghost សម្រាប់ touch */
   .drag-ghost{
     position:fixed;z-index:9998;pointer-events:none;
     width:240px;border-radius:var(--radius);
@@ -519,37 +519,6 @@
     display:flex;align-items:center;justify-content:center;gap:6px;
   }
   .drag-hint svg{width:14px;height:14px}
-
-  /* ===== Auto-scroll edge indicators ===== */
-  .scroll-edge{
-    position:fixed;left:0;right:0;height:70px;pointer-events:none;
-    z-index:9997;opacity:0;transition:opacity .25s var(--ease);
-  }
-  .scroll-edge.top{
-    top:0;
-    background:linear-gradient(180deg,rgba(94,234,212,.22),transparent);
-  }
-  .scroll-edge.bottom{
-    bottom:0;
-    background:linear-gradient(0deg,rgba(94,234,212,.22),transparent);
-  }
-  .scroll-edge.show{opacity:1}
-  .scroll-edge::after{
-    content:"";position:absolute;left:50%;transform:translateX(-50%);
-    width:40px;height:40px;border-radius:50%;
-    background:var(--grad-accent);
-    box-shadow:0 6px 18px rgba(56,189,248,.55);
-  }
-  .scroll-edge.top::after{top:10px}
-  .scroll-edge.bottom::after{bottom:10px}
-  .scroll-edge::before{
-    content:"";position:absolute;left:50%;
-    width:10px;height:10px;
-    border-right:3px solid #04121f;border-bottom:3px solid #04121f;
-    z-index:1;
-  }
-  .scroll-edge.top::before{top:22px;transform:translateX(-50%) rotate(-135deg)}
-  .scroll-edge.bottom::before{bottom:22px;transform:translateX(-50%) rotate(45deg)}
 
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
@@ -584,7 +553,6 @@
     .card .drag-handle{width:28px;height:28px;top:6px;right:6px}
     .card .drag-handle svg{width:14px;height:14px}
     .drag-ghost{width:200px;font-size:.76rem;padding:10px}
-    .scroll-edge{height:80px}
   }
 
   @media(max-width:360px){
@@ -646,7 +614,7 @@
         <circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>
         <circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>
       </svg>
-      ទាញប៊ូតុង <b style="color:var(--accent)">⋮⋮</b> លើកាត ដើម្បីផ្លាស់ប្ដូរទីតាំង • ទាញជិតគែមអេក្រង់ដើម្បី auto-scroll
+      ទាញប៊ូតុង <b style="color:var(--accent)">⋮⋮</b> លើកាត ដើម្បីផ្លាស់ប្ដូរទីតាំង
     </div>
     <div id="listContainer"></div>
     <div id="empty" class="empty" style="display:none">
@@ -752,10 +720,6 @@
 </div>
 
 <div id="toast"></div>
-
-<!-- Auto-scroll edge indicators -->
-<div class="scroll-edge top" id="scrollEdgeTop"></div>
-<div class="scroll-edge bottom" id="scrollEdgeBottom"></div>
 
 <script>
 const LS_KEY   = 'pdfvault_meta_v1';
@@ -1124,6 +1088,7 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
 function togglePin(m){
   m.pinned = !m.pinned;
   m.pinnedAt = m.pinned ? Date.now() : 0;
+  // ដាក់ order ថ្មីនៅចុងក្រោយនៃ group ថ្មី
   const group = meta.filter(x=>!!x.pinned === m.pinned && x.id !== m.id);
   m.order = group.length ? Math.max(...group.map(x=>x.order||0)) + 1 : 0;
   saveMeta();
@@ -1346,80 +1311,13 @@ document.getElementById('fabUpload').onclick = ()=>{
   setTimeout(()=> fi.click(), 250);
 };
 
-/* ================= Drag & Drop Reorder (Pointer Events + Auto-Scroll v2) ================= */
+/* ================= Drag & Drop Reorder (Pointer Events) ================= */
 let dragState = null;
-let scrollRAF = null;
-let scrollDir = 0;
-let scrollSpeed = 0;
-let lastPointerY = 0;
-
-const EDGE_ZONE = 100;
-const MAX_SPEED = 24;
-const MIN_SPEED = 6;
-
-const scrollEdgeTop = document.getElementById('scrollEdgeTop');
-const scrollEdgeBottom = document.getElementById('scrollEdgeBottom');
-
-function stopAutoScroll(){
-  scrollDir = 0;
-  scrollSpeed = 0;
-  if(scrollRAF){
-    cancelAnimationFrame(scrollRAF);
-    scrollRAF = null;
-  }
-  scrollEdgeTop.classList.remove('show');
-  scrollEdgeBottom.classList.remove('show');
-}
-
-function startAutoScroll(dir, speed){
-  scrollDir = dir;
-  scrollSpeed = speed;
-  scrollEdgeTop.classList.toggle('show', dir < 0);
-  scrollEdgeBottom.classList.toggle('show', dir > 0);
-  if(!scrollRAF) scrollRAF = requestAnimationFrame(autoScrollTick);
-}
-
-function autoScrollTick(){
-  if(scrollDir === 0 || !dragState){
-    stopAutoScroll();
-    return;
-  }
-
-  const { dir, speed } = computeAutoScroll(lastPointerY);
-  if(dir === 0){
-    stopAutoScroll();
-    return;
-  }
-  scrollDir = dir;
-  scrollSpeed = speed;
-  scrollEdgeTop.classList.toggle('show', dir < 0);
-  scrollEdgeBottom.classList.toggle('show', dir > 0);
-
-  window.scrollBy(0, scrollDir * scrollSpeed);
-
-  if(dragState.lastPointer){
-    updateDragTarget(dragState.lastPointer.x, lastPointerY);
-  }
-
-  scrollRAF = requestAnimationFrame(autoScrollTick);
-}
-
-function computeAutoScroll(y){
-  const vh = window.innerHeight;
-  if(y < EDGE_ZONE){
-    const ratio = Math.min(1, (EDGE_ZONE - y) / EDGE_ZONE);
-    return { dir:-1, speed: MIN_SPEED + (MAX_SPEED - MIN_SPEED) * ratio };
-  }
-  if(y > vh - EDGE_ZONE){
-    const ratio = Math.min(1, (y - (vh - EDGE_ZONE)) / EDGE_ZONE);
-    return { dir:1, speed: MIN_SPEED + (MAX_SPEED - MIN_SPEED) * ratio };
-  }
-  return { dir:0, speed:0 };
-}
 
 function setupDragAndDrop(){
   const container = document.getElementById('listContainer');
 
+  // ចាប់ផ្តើមទាញពី drag-handle
   container.addEventListener('pointerdown', e=>{
     const handle = e.target.closest('.drag-handle');
     if(!handle) return;
@@ -1440,18 +1338,13 @@ function setupDragAndDrop(){
       offsetY: e.clientY - rect.top,
       ghost: null,
       overCard: null,
-      active: false,
-      lastPointer: { x:e.clientX, y:e.clientY }
+      active: false
     };
-    lastPointerY = e.clientY;
 
     handle.setPointerCapture(e.pointerId);
     handle.addEventListener('pointermove', onPointerMove);
     handle.addEventListener('pointerup', onPointerUp);
     handle.addEventListener('pointercancel', onPointerUp);
-
-    const { dir, speed } = computeAutoScroll(e.clientY);
-    if(dir !== 0) startAutoScroll(dir, speed);
   });
 
   function createGhost(m, x, y){
@@ -1467,36 +1360,12 @@ function setupDragAndDrop(){
     return ghost;
   }
 
-  function updateDragTarget(x, y){
-    if(!dragState) return;
-    if(dragState.ghost) dragState.ghost.style.display = 'none';
-    const el = document.elementFromPoint(x, y);
-    if(dragState.ghost) dragState.ghost.style.display = '';
-    const card = el ? el.closest('.card') : null;
-
-    const prev = dragState.overCard;
-    if(prev && prev !== card) prev.classList.remove('drag-over');
-
-    if(card && card !== dragState.card){
-      const src = meta.find(m=>m.id===dragState.id);
-      const tgt = meta.find(m=>m.id===card.dataset.id);
-      if(src && tgt && (!!src.pinned === !!tgt.pinned)){
-        card.classList.add('drag-over');
-        dragState.overCard = card;
-        return;
-      }
-    }
-    dragState.overCard = null;
-  }
-
   function onPointerMove(e){
     if(!dragState || e.pointerId !== dragState.pointerId) return;
-    dragState.lastPointer = { x:e.clientX, y:e.clientY };
-    lastPointerY = e.clientY;
-
     const dx = e.clientX - dragState.startX;
     const dy = e.clientY - dragState.startY;
 
+    // ចាប់ផ្តើមទាញបន្ទាប់ពីផ្លាស់ទី 5px
     if(!dragState.active){
       if(Math.hypot(dx, dy) < 5) return;
       dragState.active = true;
@@ -1505,19 +1374,34 @@ function setupDragAndDrop(){
       dragState.ghost = createGhost(m, e.clientX, e.clientY);
     }
 
+    // ផ្លាស់ទី ghost
     if(dragState.ghost){
       dragState.ghost.style.left = e.clientX+'px';
       dragState.ghost.style.top = e.clientY+'px';
     }
 
-    const { dir, speed } = computeAutoScroll(e.clientY);
-    if(dir !== 0){
-      startAutoScroll(dir, speed);
-    }else{
-      stopAutoScroll();
-    }
+    // រកកាតដែលនៅក្រោម pointer
+    if(dragState.ghost) dragState.ghost.style.display = 'none';
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if(dragState.ghost) dragState.ghost.style.display = '';
+    const card = el ? el.closest('.card') : null;
 
-    updateDragTarget(e.clientX, e.clientY);
+    const prev = dragState.overCard;
+    if(prev && prev !== card) prev.classList.remove('drag-over');
+
+    if(card && card !== dragState.card){
+      // ពិនិត្យ group តែមួយ
+      const src = meta.find(x=>x.id===dragState.id);
+      const tgt = meta.find(x=>x.id===card.dataset.id);
+      if(src && tgt && (!!src.pinned === !!tgt.pinned)){
+        card.classList.add('drag-over');
+        dragState.overCard = card;
+      }else{
+        dragState.overCard = null;
+      }
+    }else{
+      dragState.overCard = null;
+    }
   }
 
   function onPointerUp(e){
@@ -1533,7 +1417,6 @@ function setupDragAndDrop(){
 
     const state = dragState;
     dragState = null;
-    stopAutoScroll();
 
     state.card.classList.remove('dragging');
     if(state.ghost) state.ghost.remove();
@@ -1542,18 +1425,20 @@ function setupDragAndDrop(){
 
     if(!state.active) return;
 
-    let targetCard = state.overCard;
-    if(!targetCard){
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const c = el ? el.closest('.card') : null;
-      if(c && c.dataset.id !== state.id) targetCard = c;
+    // បើមាន target ច្បាស់លាស់ ធ្វើ reorder
+    if(state.overCard){
+      reorderFiles(state.id, state.overCard.dataset.id);
+      return;
     }
 
-    if(targetCard){
-      const src = meta.find(m=>m.id===state.id);
-      const tgt = meta.find(m=>m.id===targetCard.dataset.id);
+    // បើគ្មាន target សូមពិនិត្យទីតាំង pointer ធៀបនឹងកាតទាំងអស់
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const card = el ? el.closest('.card') : null;
+    if(card && card.dataset.id !== state.id){
+      const src = meta.find(x=>x.id===state.id);
+      const tgt = meta.find(x=>x.id===card.dataset.id);
       if(src && tgt && (!!src.pinned === !!tgt.pinned)){
-        reorderFiles(state.id, targetCard.dataset.id);
+        reorderFiles(state.id, card.dataset.id);
       }
     }
   }
@@ -1616,7 +1501,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v15';
+        const CACHE = 'pdfvault-v13';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
