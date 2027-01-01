@@ -1,5 +1,5 @@
 /* PDF Vault Service Worker */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v3'; // ← ប្តូររាល់ពេលកែ index.html / CSS / JS
 const CACHE_NAME = `pdfvault-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -10,7 +10,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
+  self.skipWaiting(); // ធ្វើឲ្យ SW ថ្មី activate ភ្លាម
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(PRECACHE).catch(err => {
@@ -37,6 +37,7 @@ self.addEventListener('fetch', event => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // Navigation — Network First, fallback cache
+  // ពេល online វា fetch ថ្មី → cache ថ្មី → offline យកថ្មី
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -50,17 +51,19 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Assets — Cache First, fallback Network
+  // Assets — Stale-While-Revalidate
+  // បង្ហាញ cache ភ្លាម ហើយ update នៅខាងក្រោយ
   event.respondWith(
     caches.match(req).then(cached => {
-      if (cached) return cached;
-      return fetch(req).then(res => {
+      const fetchP = fetch(req).then(res => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(req, clone));
         }
         return res;
       }).catch(() => cached);
+
+      return cached || fetchP;
     })
   );
 });
