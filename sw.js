@@ -1,5 +1,5 @@
 /* PDF Vault Service Worker — គ្មាន fallback ពេល offline */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `pdfvault-${CACHE_VERSION}`;
 
 const PRECACHE = [
