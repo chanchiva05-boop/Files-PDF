@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PDF Vault">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
 <title>PDF Vault</title>
 <style>
   :root{
@@ -491,7 +492,6 @@
   }
   .card.pinned .drag-handle{top:8px;right:8px}
 
-  /* Drag ghost សម្រាប់ touch */
   .drag-ghost{
     position:fixed;z-index:9998;pointer-events:none;
     width:240px;border-radius:var(--radius);
@@ -519,6 +519,24 @@
     display:flex;align-items:center;justify-content:center;gap:6px;
   }
   .drag-hint svg{width:14px;height:14px}
+
+  /* ===== Offline Banner ===== */
+  .offline-banner{
+    display:none;
+    position:fixed;top:calc(env(safe-area-inset-top) + 8px);
+    left:50%;transform:translateX(-50%);
+    background:rgba(251,191,36,.15);
+    color:var(--warning);
+    border:1px solid rgba(251,191,36,.35);
+    padding:8px 16px;border-radius:999px;
+    font-size:.78rem;font-weight:700;
+    z-index:9997;backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    align-items:center;gap:7px;
+    box-shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  .offline-banner.show{display:inline-flex}
+  .offline-banner svg{width:14px;height:14px}
 
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
@@ -562,6 +580,19 @@
 </style>
 </head>
 <body>
+<div class="offline-banner" id="offlineBanner">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="1" y1="1" x2="23" y2="23"/>
+    <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+    <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+    <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+    <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+    <line x1="12" y1="20" x2="12.01" y2="20"/>
+  </svg>
+  កំពុង Offline — ដំណើរការធម្មតា
+</div>
+
 <div class="wrap">
   <header>
     <div class="brand">
@@ -981,7 +1012,7 @@ function render(){
   const total = meta.reduce((s,m)=>s+m.size,0);
 
   tabCount.textContent = meta.length;
-  headerBadge.textContent = `${meta.length} ឯកសារ`;
+  if (typeof updateOnlineStatus === 'function') updateOnlineStatus();
 
   const q = searchQuery.toLowerCase();
   const filtered = q ? meta.filter(m=>m.name.toLowerCase().includes(q)) : meta;
@@ -1088,7 +1119,6 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
 function togglePin(m){
   m.pinned = !m.pinned;
   m.pinnedAt = m.pinned ? Date.now() : 0;
-  // ដាក់ order ថ្មីនៅចុងក្រោយនៃ group ថ្មី
   const group = meta.filter(x=>!!x.pinned === m.pinned && x.id !== m.id);
   m.order = group.length ? Math.max(...group.map(x=>x.order||0)) + 1 : 0;
   saveMeta();
@@ -1311,13 +1341,12 @@ document.getElementById('fabUpload').onclick = ()=>{
   setTimeout(()=> fi.click(), 250);
 };
 
-/* ================= Drag & Drop Reorder (Pointer Events) ================= */
+/* ================= Drag & Drop Reorder ================= */
 let dragState = null;
 
 function setupDragAndDrop(){
   const container = document.getElementById('listContainer');
 
-  // ចាប់ផ្តើមទាញពី drag-handle
   container.addEventListener('pointerdown', e=>{
     const handle = e.target.closest('.drag-handle');
     if(!handle) return;
@@ -1365,7 +1394,6 @@ function setupDragAndDrop(){
     const dx = e.clientX - dragState.startX;
     const dy = e.clientY - dragState.startY;
 
-    // ចាប់ផ្តើមទាញបន្ទាប់ពីផ្លាស់ទី 5px
     if(!dragState.active){
       if(Math.hypot(dx, dy) < 5) return;
       dragState.active = true;
@@ -1374,13 +1402,11 @@ function setupDragAndDrop(){
       dragState.ghost = createGhost(m, e.clientX, e.clientY);
     }
 
-    // ផ្លាស់ទី ghost
     if(dragState.ghost){
       dragState.ghost.style.left = e.clientX+'px';
       dragState.ghost.style.top = e.clientY+'px';
     }
 
-    // រកកាតដែលនៅក្រោម pointer
     if(dragState.ghost) dragState.ghost.style.display = 'none';
     const el = document.elementFromPoint(e.clientX, e.clientY);
     if(dragState.ghost) dragState.ghost.style.display = '';
@@ -1390,7 +1416,6 @@ function setupDragAndDrop(){
     if(prev && prev !== card) prev.classList.remove('drag-over');
 
     if(card && card !== dragState.card){
-      // ពិនិត្យ group តែមួយ
       const src = meta.find(x=>x.id===dragState.id);
       const tgt = meta.find(x=>x.id===card.dataset.id);
       if(src && tgt && (!!src.pinned === !!tgt.pinned)){
@@ -1425,13 +1450,11 @@ function setupDragAndDrop(){
 
     if(!state.active) return;
 
-    // បើមាន target ច្បាស់លាស់ ធ្វើ reorder
     if(state.overCard){
       reorderFiles(state.id, state.overCard.dataset.id);
       return;
     }
 
-    // បើគ្មាន target សូមពិនិត្យទីតាំង pointer ធៀបនឹងកាតទាំងអស់
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const card = el ? el.closest('.card') : null;
     if(card && card.dataset.id !== state.id){
@@ -1484,6 +1507,28 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+/* ================= Online/Offline ================= */
+function updateOnlineStatus(){
+  const badge = document.getElementById('headerBadge');
+  const banner = document.getElementById('offlineBanner');
+  const online = navigator.onLine;
+
+  if (badge) {
+    badge.innerHTML = online
+      ? `<span class="dot"></span><span>${meta.length} ឯកសារ</span>`
+      : `<span class="dot" style="background:var(--warning);box-shadow:0 0 10px var(--warning)"></span><span>Offline • ${meta.length} ឯកសារ</span>`;
+  }
+  if (banner) banner.classList.toggle('show', !online);
+}
+window.addEventListener('online', () => {
+  updateOnlineStatus();
+  toast('ត្រឡប់មក online វិញ','ok');
+});
+window.addEventListener('offline', () => {
+  updateOnlineStatus();
+  toast('កំពុង offline — ដំណើរការធម្មតា','');
+});
+
 /* ================= Init ================= */
 (async function init(){
   try{
@@ -1493,72 +1538,32 @@ document.addEventListener('keydown', e=>{
     console.error(e);
   }
   setupDragAndDrop();
+  updateOnlineStatus();
   render();
 })();
 
-/* ================= SW & Manifest ================= */
-if('serviceWorker' in navigator){
-  (async function registerSW(){
-    try{
-      const swCode = `
-        const CACHE = 'pdfvault-v13';
-        const ASSETS = ['./', './index.html', './icon-512.png'];
-        self.addEventListener('install', e=>{
-          self.skipWaiting();
-          e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS).catch(()=>{})));
-        });
-        self.addEventListener('activate', e=>{
-          e.waitUntil(
-            caches.keys().then(keys=>Promise.all(
-              keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))
-            )).then(()=>self.clients.claim())
-          );
-        });
-        self.addEventListener('fetch', e=>{
-          if(e.request.method !== 'GET') return;
-          e.respondWith(
-            caches.match(e.request).then(cached=>{
-              const fetchP = fetch(e.request).then(res=>{
-                if(res && res.status===200){
-                  const clone = res.clone();
-                  caches.open(CACHE).then(c=>c.put(e.request, clone));
-                }
-                return res;
-              }).catch(()=>cached);
-              return cached || fetchP;
-            })
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], {type:'application/javascript'});
-      const swUrl = URL.createObjectURL(swBlob);
-      await navigator.serviceWorker.register(swUrl, {scope:'./'});
+/* ================= Service Worker ================= */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', {
+        scope: './'
+      });
+      console.log('SW registered:', reg.scope);
 
-      const manifest = {
-        name: 'PDF Vault',
-        short_name: 'PDF Vault',
-        description: 'ផ្ទុក PDF ក្នុង Browser ដោយសុវត្ថិភាព',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#070b14',
-        theme_color: '#0b1220',
-        icons: [
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-        ]
-      };
-      const mBlob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
-      const mUrl = URL.createObjectURL(mBlob);
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = mUrl;
-      document.head.appendChild(link);
-    }catch(err){
-      console.warn('SW/Manifest registration skipped:', err);
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            toast('មាន version ថ្មី — សូម reload','ok');
+          }
+        });
+      });
+    } catch (err) {
+      console.warn('SW registration failed:', err);
     }
-  })();
+  });
 }
 </script>
 </body>
