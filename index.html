@@ -333,10 +333,48 @@
   .bcard.backup .bicon{background:var(--grad-success)}
   .bcard.restore .bicon{background:var(--grad-accent)}
   .bcard.dangerzone .bicon{background:var(--grad-danger)}
+  .bcard.prefs .bicon{background:linear-gradient(135deg,#fbbf24,#f59e0b)}
   .bcard h3{font-size:1.02rem;font-weight:800}
   .bcard p{color:var(--muted);font-size:.83rem;line-height:1.65;flex:1}
   .bcard button{width:100%;padding:12px}
   .bcard.dangerzone{border-color:rgba(248,113,113,.25);background:rgba(248,113,113,.04)}
+
+  .browser-choices{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px;
+  }
+  @media(max-width:600px){.browser-choices{grid-template-columns:1fr}}
+  .bchoice{
+    position:relative;display:flex;flex-direction:column;align-items:center;
+    gap:8px;padding:16px 12px;border-radius:14px;cursor:pointer;
+    background:rgba(255,255,255,.03);border:2px solid var(--border);
+    transition:all .25s var(--ease);text-align:center;
+    user-select:none;
+  }
+  .bchoice:hover{background:rgba(255,255,255,.06);border-color:var(--border-strong);transform:translateY(-2px)}
+  .bchoice input{position:absolute;opacity:0;pointer-events:none}
+  .bchoice .b-logo{
+    width:48px;height:48px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(255,255,255,.06);transition:all .25s;
+  }
+  .bchoice .b-logo svg{width:28px;height:28px}
+  .bchoice .b-name{font-weight:800;font-size:.88rem}
+  .bchoice .b-desc{font-size:.7rem;color:var(--muted);line-height:1.3}
+  .bchoice .check{
+    position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
+    background:var(--surface-2);border:2px solid var(--border);
+    display:grid;place-items:center;transition:all .25s;opacity:.6;
+  }
+  .bchoice .check svg{width:12px;height:12px;color:transparent}
+  .bchoice.selected{
+    border-color:var(--accent);
+    background:linear-gradient(180deg,rgba(94,234,212,.10),rgba(56,189,248,.06));
+    box-shadow:0 0 0 4px rgba(94,234,212,.12);
+  }
+  .bchoice.selected .check{
+    background:var(--accent);border-color:var(--accent);opacity:1;
+  }
+  .bchoice.selected .check svg{color:#04121f}
+  .bchoice.selected .b-logo{background:rgba(94,234,212,.15)}
 
   #toast{
     position:fixed;bottom:calc(env(safe-area-inset-bottom) + 26px);
@@ -504,6 +542,7 @@
 
   <div class="panel" id="panel-backup">
     <div class="backup-grid">
+
       <div class="bcard backup">
         <div class="bicon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -527,6 +566,62 @@
           ជ្រើសរើស Backup
         </button>
         <input type="file" id="restoreInput" accept=".json" hidden>
+      </div>
+
+      <div class="bcard prefs" style="grid-column:1/-1">
+        <div class="bicon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+        <h3>ការកំណត់ការបើកឯកសារ</h3>
+        <p>ជ្រើសរើស Browser ដែលអ្នកចង់ឱ្យបើក PDF ពេលអ្នកចុចលើឯកសារ។ ជម្រើសនេះនឹងត្រូវបានរក្សាទុកជាប់ជានិច្ច។</p>
+
+        <div class="browser-choices" id="browserChoices">
+          <label class="bchoice" data-browser="default">
+            <input type="radio" name="browser" value="default">
+            <div class="check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="b-logo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#8ea0bf"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div class="b-name">Default</div>
+            <div class="b-desc">បើកក្នុង tab ថ្មីធម្មតា</div>
+          </label>
+
+          <label class="bchoice" data-browser="chrome">
+            <input type="radio" name="browser" value="chrome">
+            <div class="check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="b-logo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" fill="#4285f4" stroke="none"/>
+                <path d="M12 2a10 10 0 0 1 8.66 5H12a5 5 0 0 0-4.33 2.5L4.34 5.5A9.96 9.96 0 0 1 12 2z" fill="#ea4335"/>
+                <path d="M3.34 7.5L8.67 16.5a5 5 0 0 0 4.33 2.5h5l-3.46 3A10 10 0 0 1 3.34 7.5z" fill="#fbbc04"/>
+                <path d="M12 22a10 10 0 0 1-5.34-1.5l4.34-7.5a5 5 0 0 0 4.33-2.5h5.99A10 10 0 0 1 12 22z" fill="#34a853"/>
+                <circle cx="12" cy="12" r="3.5" fill="#fff"/>
+                <circle cx="12" cy="12" r="2.5" fill="#4285f4"/>
+              </svg>
+            </div>
+            <div class="b-name">Google Chrome</div>
+            <div class="b-desc">បើកដោយ Chrome</div>
+          </label>
+
+          <label class="bchoice" data-browser="edge">
+            <input type="radio" name="browser" value="edge">
+            <div class="check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="b-logo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="none">
+                <path d="M21.5 12c0-.3 0-.5 0-.8 0-.4-.1-.8-.1-1.2-.6-3.4-3.4-6.1-7-6.4-.6-.1-1.2-.1-1.8-.1-3.3 0-6.2 1.6-8 4.1-.6.8-.1 1.7.9 1.6.5-.1 1-.3 1.5-.5 1.2-.5 2.5-.7 3.8-.7 2.6 0 4.8 1.6 5.4 4H12c-1.4 0-2.8.1-4.1.5-1.3.4-2.5 1.1-3.3 2.2-.8 1.1-1.1 2.6-.9 4 .3 1.9 1.6 3.4 3.2 4.2 1.2.6 2.6.8 4 .8 3.6 0 6.9-1.9 8.9-5.2.9-1.5 1.6-3.3 1.6-5.3 0-.4 0-.8 0-1.2z" fill="#0078d4"/>
+                <path d="M12.1 20.8c-2.2 0-4.2-.6-5.9-1.9-.8-.6-1.4-1.4-1.8-2.3-.3-.9-.4-1.8-.2-2.7.2-1 .8-1.8 1.6-2.4 1-.7 2.1-1 3.3-1.1 1.6-.1 3.2.2 4.6.8 1.6.7 3 1.8 4 3.2.1.1.1.3 0 .4-.1.1-.3.1-.4 0-1.2-.9-2.6-1.6-4-2-1.5-.4-3-.5-4.5-.3-1.2.1-2.4.5-3.3 1.3-.7.6-1.1 1.4-1.2 2.3-.1.9.2 1.8.7 2.6.7 1 1.7 1.8 2.8 2.3 1.5.7 3.1 1 4.7.8.1 0 .2.1.2.2s-.1.2-.2.2c-.1 0-.2 0-.4 0z" fill="#50e6ff" opacity=".85"/>
+              </svg>
+            </div>
+            <div class="b-name">Microsoft Edge</div>
+            <div class="b-desc">បើកដោយ Edge</div>
+          </label>
+        </div>
       </div>
 
       <div class="bcard dangerzone" style="grid-column:1/-1">
@@ -574,14 +669,16 @@
 <div id="toast"></div>
 
 <script>
-const LS_KEY   = 'pdfvault_meta_v1';
-const DB_NAME  = 'pdfvault_db';
-const STORE    = 'files';
+const LS_KEY       = 'pdfvault_meta_v1';
+const LS_BROWSER   = 'pdfvault_browser_v1';
+const DB_NAME      = 'pdfvault_db';
+const STORE        = 'files';
 
 let db = null;
 const meta = loadMeta();
 let renamingId = null;
 let searchQuery = '';
+let preferredBrowser = localStorage.getItem(LS_BROWSER) || 'default';
 
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -684,6 +781,84 @@ function highlightMatch(name, query){
   }catch{ return safe; }
 }
 
+/* ---------- Browser preference ---------- */
+const browserChoices = document.getElementById('browserChoices');
+function updateBrowserUI(){
+  browserChoices.querySelectorAll('.bchoice').forEach(el=>{
+    const val = el.dataset.browser;
+    const radio = el.querySelector('input[type=radio]');
+    const selected = val === preferredBrowser;
+    el.classList.toggle('selected', selected);
+    radio.checked = selected;
+  });
+}
+browserChoices.querySelectorAll('.bchoice').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    preferredBrowser = el.dataset.browser;
+    localStorage.setItem(LS_BROWSER, preferredBrowser);
+    updateBrowserUI();
+    const names = {default:'Default Browser', chrome:'Google Chrome', edge:'Microsoft Edge'};
+    toast(`បើក PDF ដោយ ${names[preferredBrowser]}`,'ok');
+  });
+});
+updateBrowserUI();
+
+function openWithBrowser(url, mimeType){
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isWindows = /Windows/i.test(ua);
+
+  const openTab = (u, target='_blank')=>{
+    const win = window.open(u, target, 'noopener');
+    if(!win){
+      const a = document.createElement('a');
+      a.href = u;
+      a.target = target;
+      a.rel = 'noopener';
+      a.click();
+    }
+  };
+
+  if(preferredBrowser === 'chrome'){
+    if(isAndroid){
+      const intent = `intent://${url.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end`;
+      openTab(intent);
+      return;
+    }
+    if(isIOS){
+      const chromeUrl = url.replace(/^https?:\/\//,'googlechrome://');
+      openTab(chromeUrl);
+      setTimeout(()=>openTab(url), 800);
+      return;
+    }
+    openTab(url);
+    return;
+  }
+
+  if(preferredBrowser === 'edge'){
+    if(isAndroid){
+      const intent = `intent://${url.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.microsoft.emmx;end`;
+      openTab(intent);
+      return;
+    }
+    if(isWindows){
+      openTab(url);
+      return;
+    }
+    if(isIOS){
+      const edgeUrl = url.replace(/^https?:\/\//,'microsoft-edge-https://');
+      openTab(edgeUrl);
+      setTimeout(()=>openTab(url), 800);
+      return;
+    }
+    openTab(url);
+    return;
+  }
+
+  openTab(url);
+}
+
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.onclick = ()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -770,6 +945,11 @@ const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 
+function getBrowserLabel(){
+  const names = {default:'Default', chrome:'Chrome', edge:'Edge'};
+  return names[preferredBrowser] || 'Default';
+}
+
 function render(){
   const grid  = document.getElementById('grid');
   const empty = document.getElementById('empty');
@@ -806,6 +986,10 @@ function render(){
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
       ទំហំសរុប: <b>${fmtSize(total)}</b>
     </div>
+    <div class="stat-chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      បើកដោយ: <b>${getBrowserLabel()}</b>
+    </div>
   `;
 
   if(!meta.length){
@@ -827,7 +1011,7 @@ function render(){
     card.className = 'card';
     card.dataset.id = m.id;
     card.style.animationDelay = (i*25)+'ms';
-    card.title = 'ចុចដើម្បីបើកក្នុង Chrome';
+    card.title = `ចុចដើម្បីបើកដោយ ${getBrowserLabel()}`;
     card.innerHTML = `
       <div class="thumb placeholder">${ICON_PDF}</div>
       <div class="name" title="${escapeHtml(m.name)}">${highlightMatch(m.name, searchQuery)}</div>
@@ -856,7 +1040,7 @@ document.getElementById('grid').addEventListener('click', async e=>{
     const {act, id} = btn.dataset;
     const m = meta.find(x=>x.id===id);
     if(!m) return;
-    if(act==='open')      openInChrome(m);
+    if(act==='open')      openFile(m);
     if(act==='download')  downloadFile(m);
     if(act==='delete')    deleteFile(m);
     if(act==='rename')    openRename(m);
@@ -865,22 +1049,15 @@ document.getElementById('grid').addEventListener('click', async e=>{
 
   if(card){
     const m = meta.find(x=>x.id===card.dataset.id);
-    if(m) openInChrome(m);
+    if(m) openFile(m);
   }
 });
 
-async function openInChrome(m){
+async function openFile(m){
   const blob = await idbGet(m.id);
   if(!blob){ toast('រកមិនឃើញឯកសារ','error'); return; }
   const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank', 'noopener');
-  if(!win){
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.click();
-  }
+  openWithBrowser(url, m.type);
   setTimeout(()=>URL.revokeObjectURL(url), 60000);
 }
 
@@ -1073,7 +1250,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v6';
+        const CACHE = 'pdfvault-v7';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
