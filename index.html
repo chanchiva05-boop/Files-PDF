@@ -29,12 +29,15 @@
     --success:#34d399;
     --danger:#f87171;
     --warning:#fbbf24;
+    --gold:#fbbf24;
     --grad-accent:linear-gradient(135deg,#5eead4 0%,#38bdf8 55%,#a78bfa 100%);
     --grad-danger:linear-gradient(135deg,#f87171,#ef4444);
     --grad-success:linear-gradient(135deg,#34d399,#10b981);
+    --grad-gold:linear-gradient(135deg,#fbbf24,#f59e0b);
     --shadow-sm:0 4px 14px rgba(0,0,0,.25);
     --shadow-md:0 10px 30px rgba(0,0,0,.35);
     --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+    --shadow-gold:0 8px 24px rgba(251,191,36,.35);
     --radius:16px;
     --radius-sm:12px;
     --radius-lg:22px;
@@ -145,6 +148,7 @@
   button.primary:hover{box-shadow:0 12px 28px rgba(56,189,248,.45)}
   button.success{background:var(--grad-success);color:#04121f;box-shadow:0 8px 22px rgba(52,211,153,.3)}
   button.danger{background:var(--grad-danger);color:#fff;box-shadow:0 8px 22px rgba(248,113,113,.3)}
+  button.gold{background:var(--grad-gold);color:#3b2600;box-shadow:var(--shadow-gold)}
   button.ghost{background:rgba(255,255,255,.04);border:1px solid var(--border)}
   button.ghost:hover{background:rgba(255,255,255,.09)}
   button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -194,6 +198,20 @@
     padding:3px 10px;border-radius:999px;font-weight:700;
     border:1px solid rgba(94,234,212,.25);
   }
+
+  .section-label{
+    display:flex;align-items:center;gap:8px;
+    font-size:.78rem;font-weight:800;color:var(--muted);
+    margin:18px 4px 10px;letter-spacing:.3px;text-transform:uppercase;
+  }
+  .section-label:first-child{margin-top:0}
+  .section-label svg{width:15px;height:15px;color:var(--gold)}
+  .section-label.regular svg{color:var(--muted)}
+  .section-label .count-pill{
+    background:rgba(255,255,255,.06);padding:2px 8px;border-radius:999px;
+    font-size:.7rem;color:var(--muted);
+  }
+  .section-label.pinned .count-pill{background:rgba(251,191,36,.15);color:var(--gold)}
 
   .dropzone{
     position:relative;border-radius:var(--radius-lg);
@@ -255,6 +273,30 @@
   .card:hover::before{opacity:1}
   .card:active{transform:translateY(-2px) scale(.99)}
   @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+
+  .card.pinned{
+    border-color:rgba(251,191,36,.45);
+    background:linear-gradient(160deg,rgba(251,191,36,.10),rgba(20,29,48,.72) 55%);
+    box-shadow:0 6px 22px rgba(251,191,36,.20),var(--shadow-sm);
+  }
+  .card.pinned::before{
+    background:var(--grad-gold);
+    opacity:1;
+  }
+  .card.pinned:hover{
+    box-shadow:0 12px 34px rgba(251,191,36,.35),var(--shadow-md);
+  }
+  .card .pin-badge{
+    position:absolute;top:10px;left:10px;z-index:2;
+    background:var(--grad-gold);color:#3b2600;
+    padding:4px 9px;border-radius:999px;
+    font-size:.66rem;font-weight:900;
+    display:none;align-items:center;gap:4px;
+    box-shadow:0 4px 12px rgba(251,191,36,.45);
+  }
+  .card .pin-badge svg{width:12px;height:12px}
+  .card.pinned .pin-badge{display:inline-flex}
+
   .card .name{
     font-weight:700;font-size:.9rem;word-break:break-word;line-height:1.4;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -263,13 +305,14 @@
   .card .name mark{background:rgba(94,234,212,.28);color:var(--accent);padding:0 2px;border-radius:3px;font-weight:800}
   .card .meta{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .card .meta .sep{opacity:.4}
-  .card .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto}
+  .card .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:auto}
   .card .actions button{
     padding:0;height:44px;border-radius:11px;font-size:.78rem;
     display:inline-flex;align-items:center;justify-content:center;min-width:0;
   }
   .card .actions button.open-btn{grid-column:1 / -1;height:46px;font-size:.86rem;gap:7px}
   .card .actions button.icon-btn{width:100%}
+  .card .actions button.pin-btn.active{background:var(--grad-gold);color:#3b2600;box-shadow:var(--shadow-gold)}
 
   .thumb{
     width:100%;height:128px;border-radius:12px;object-fit:cover;
@@ -286,7 +329,13 @@
       repeating-linear-gradient(135deg,transparent 0 12px,rgba(255,255,255,.02) 12px 13px),
       radial-gradient(circle at 50% 40%,rgba(94,234,212,.10),transparent 60%);
   }
+  .card.pinned .thumb.placeholder::after{
+    background:
+      repeating-linear-gradient(135deg,transparent 0 12px,rgba(251,191,36,.03) 12px 13px),
+      radial-gradient(circle at 50% 40%,rgba(251,191,36,.14),transparent 60%);
+  }
   .thumb.placeholder svg{width:42px;height:42px;position:relative;z-index:1;color:var(--muted-2)}
+  .card.pinned .thumb.placeholder svg{color:rgba(251,191,36,.75)}
 
   .empty{
     text-align:center;padding:80px 22px;color:var(--muted);
@@ -318,7 +367,6 @@
   .bcard.dangerzone .bicon{background:var(--grad-danger)}
   .bcard h3{font-size:1.02rem;font-weight:800}
   .bcard p{color:var(--muted);font-size:.83rem;line-height:1.65;flex:1}
-  .bcard .btn-row{display:flex;flex-direction:column;gap:9px}
   .bcard button{width:100%;padding:12px;height:46px}
   .bcard.dangerzone{border-color:rgba(248,113,113,.25);background:rgba(248,113,113,.04)}
 
@@ -427,11 +475,11 @@
     .card .meta{font-size:.68rem;gap:4px}
     .thumb{height:92px;border-radius:10px}
     .thumb.placeholder svg{width:34px;height:34px}
-    .card .actions{grid-template-columns:repeat(3,1fr);gap:6px}
+    .card .actions{grid-template-columns:repeat(4,1fr);gap:6px}
     .card .actions button{height:42px;border-radius:10px;font-size:.74rem}
     .card .actions button.open-btn{height:44px;font-size:.82rem}
     .card .actions button.icon-btn{padding:0}
-    .card .actions button.icon-btn svg{width:18px;height:18px}
+    .card .actions button.icon-btn svg{width:17px;height:17px}
     .search-bar input{padding:12px 44px 12px 42px;font-size:16px}
     .stat-chip{padding:7px 11px;font-size:.74rem}
     .stat-chip svg{width:14px;height:14px}
@@ -441,6 +489,7 @@
     .rbox{padding:22px}
     .rbox .btns button{height:44px}
     .restore-drop{padding:18px 14px}
+    .card .pin-badge{font-size:.6rem;padding:3px 7px;top:7px;left:7px}
   }
 
   @media(max-width:360px){
@@ -496,7 +545,7 @@
 
     <div class="search-info" id="searchInfo"></div>
     <div class="stats" id="stats"></div>
-    <div id="grid" class="grid"></div>
+    <div id="listContainer"></div>
     <div id="empty" class="empty" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
       <div class="t">មិនទាន់មាន PDF នៅឡើយទេ</div>
@@ -534,7 +583,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </div>
         <h3>Backup ទាំងអស់</h3>
-        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
+        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename និងស្ថានភាព Pin។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
         <button class="success" id="btnBackup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           បង្កើត Backup
@@ -546,7 +595,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <h3>Restore ពី Backup</h3>
-        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារដែលបាន Rename នឹងត្រូវបានរក្សាទុកដដែល។</p>
+        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារ និងស្ថានភាព Pin នឹងត្រូវបានរក្សាទុកដដែល។</p>
         <div class="restore-drop" id="restoreDrop">
           <div class="rd-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -657,8 +706,10 @@ function idbClear(){
 }
 
 function loadMeta(){
-  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
-  catch{ return []; }
+  try{
+    const arr = JSON.parse(localStorage.getItem(LS_KEY)) || [];
+    return arr.map(x=>({ ...x, pinned: !!x.pinned, pinnedAt: x.pinnedAt || 0 }));
+  }catch{ return []; }
 }
 function saveMeta(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(meta)); }
@@ -771,7 +822,8 @@ async function addFiles(fileList){
       await idbPut(id, f);
       meta.push({
         id, name:f.name, size:f.size,
-        added:Date.now(), type:f.type || 'application/pdf'
+        added:Date.now(), type:f.type || 'application/pdf',
+        pinned:false, pinnedAt:0
       });
       ok++;
     }catch(e){
@@ -797,9 +849,37 @@ const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+const ICON_PIN_FILLED = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+
+function buildCard(m, i){
+  const card = document.createElement('div');
+  card.className = 'card' + (m.pinned ? ' pinned' : '');
+  card.dataset.id = m.id;
+  card.style.animationDelay = (i*25)+'ms';
+  card.title = 'ចុចដើម្បីបើកក្នុង Chrome';
+  card.innerHTML = `
+    <div class="pin-badge">${ICON_PIN_FILLED} Pin</div>
+    <div class="thumb placeholder">${ICON_PDF}</div>
+    <div class="name" title="${escapeHtml(m.name)}">${highlightMatch(m.name, searchQuery)}</div>
+    <div class="meta">
+      <span>${fmtSize(m.size)}</span>
+      <span class="sep">•</span>
+      <span>${new Date(m.added).toLocaleDateString('km-KH')}</span>
+    </div>
+    <div class="actions">
+      <button class="primary open-btn" data-act="open" data-id="${m.id}">${ICON_OPEN} បើក</button>
+      <button class="icon-btn pin-btn ${m.pinned?'active':'ghost'}" data-act="pin" data-id="${m.id}" title="${m.pinned?'ដក Pin':'Pin'}" aria-label="Pin">${m.pinned?ICON_PIN_FILLED:ICON_PIN}</button>
+      <button class="success icon-btn" data-act="download" data-id="${m.id}" title="ទាញយក" aria-label="ទាញយក">${ICON_DOWN}</button>
+      <button class="ghost icon-btn" data-act="rename" data-id="${m.id}" title="ប្តូរឈ្មោះ" aria-label="ប្តូរឈ្មោះ">${ICON_EDIT}</button>
+      <button class="danger icon-btn" data-act="delete" data-id="${m.id}" title="លុប" aria-label="លុប">${ICON_TRASH}</button>
+    </div>
+  `;
+  return card;
+}
 
 function render(){
-  const grid  = document.getElementById('grid');
+  const container = document.getElementById('listContainer');
   const empty = document.getElementById('empty');
   const noResults = document.getElementById('noResults');
   const stats = document.getElementById('stats');
@@ -807,7 +887,7 @@ function render(){
   const headerBadge = document.getElementById('headerBadge');
   const noResultsTerm = document.getElementById('noResultsTerm');
 
-  grid.innerHTML = '';
+  container.innerHTML = '';
   const total = meta.reduce((s,m)=>s+m.size,0);
 
   tabCount.textContent = meta.length;
@@ -823,6 +903,8 @@ function render(){
     searchInfo.classList.remove('show');
   }
 
+  const pinnedCount = meta.filter(m=>m.pinned).length;
+
   stats.innerHTML = `
     <div class="stat-chip">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -832,6 +914,12 @@ function render(){
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
       ទំហំសរុប: <b>${fmtSize(total)}</b>
     </div>
+    ${pinnedCount ? `
+      <div class="stat-chip" style="border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold)"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        Pin: <b style="color:var(--gold)">${pinnedCount}</b>
+      </div>
+    ` : ''}
   `;
 
   if(!meta.length){
@@ -848,32 +936,35 @@ function render(){
   }
   noResults.style.display='none';
 
-  [...filtered].sort((a,b)=>b.added-a.added).forEach((m,i)=>{
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.dataset.id = m.id;
-    card.style.animationDelay = (i*25)+'ms';
-    card.title = 'ចុចដើម្បីបើកក្នុង Chrome';
-    card.innerHTML = `
-      <div class="thumb placeholder">${ICON_PDF}</div>
-      <div class="name" title="${escapeHtml(m.name)}">${highlightMatch(m.name, searchQuery)}</div>
-      <div class="meta">
-        <span>${fmtSize(m.size)}</span>
-        <span class="sep">•</span>
-        <span>${new Date(m.added).toLocaleDateString('km-KH')}</span>
-      </div>
-      <div class="actions">
-        <button class="primary open-btn" data-act="open" data-id="${m.id}">${ICON_OPEN} បើក</button>
-        <button class="success icon-btn" data-act="download" data-id="${m.id}" title="ទាញយក" aria-label="ទាញយក">${ICON_DOWN}</button>
-        <button class="ghost icon-btn" data-act="rename" data-id="${m.id}" title="ប្តូរឈ្មោះ" aria-label="ប្តូរឈ្មោះ">${ICON_EDIT}</button>
-        <button class="danger icon-btn" data-act="delete" data-id="${m.id}" title="លុប" aria-label="លុប">${ICON_TRASH}</button>
-      </div>
-    `;
-    grid.appendChild(card);
-  });
+  const pinned = filtered.filter(m=>m.pinned).sort((a,b)=>(b.pinnedAt||0)-(a.pinnedAt||0));
+  const regular = filtered.filter(m=>!m.pinned).sort((a,b)=>b.added-a.added);
+
+  if(pinned.length){
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label pinned';
+    lbl.innerHTML = `${ICON_PIN_FILLED} Pin ជាប់ខាងលើ <span class="count-pill">${pinned.length}</span>`;
+    container.appendChild(lbl);
+    const g = document.createElement('div');
+    g.className = 'grid';
+    pinned.forEach((m,i)=> g.appendChild(buildCard(m,i)));
+    container.appendChild(g);
+  }
+
+  if(regular.length){
+    if(pinned.length){
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label regular';
+      lbl.innerHTML = `${ICON_PDF} ឯកសារផ្សេងទៀត <span class="count-pill">${regular.length}</span>`;
+      container.appendChild(lbl);
+    }
+    const g = document.createElement('div');
+    g.className = 'grid';
+    regular.forEach((m,i)=> g.appendChild(buildCard(m, i + pinned.length)));
+    container.appendChild(g);
+  }
 }
 
-document.getElementById('grid').addEventListener('click', async e=>{
+document.getElementById('listContainer').addEventListener('click', async e=>{
   const btn = e.target.closest('button[data-act]');
   const card = e.target.closest('.card');
 
@@ -886,6 +977,7 @@ document.getElementById('grid').addEventListener('click', async e=>{
     if(act==='download')  downloadFile(m);
     if(act==='delete')    deleteFile(m);
     if(act==='rename')    openRename(m);
+    if(act==='pin')       togglePin(m);
     return;
   }
 
@@ -894,6 +986,14 @@ document.getElementById('grid').addEventListener('click', async e=>{
     if(m) openInChrome(m);
   }
 });
+
+function togglePin(m){
+  m.pinned = !m.pinned;
+  m.pinnedAt = m.pinned ? Date.now() : 0;
+  saveMeta();
+  render();
+  toast(m.pinned ? '📌 Pin រួចរាល់' : 'ដក Pin រួចរាល់', 'ok');
+}
 
 async function openInChrome(m){
   const blob = await idbGet(m.id);
@@ -985,7 +1085,8 @@ document.getElementById('btnBackup').onclick = async ()=>{
       const b64 = await blobToBase64(blob);
       payload.items.push({
         id:m.id, name:m.name, size:m.size,
-        added:m.added, type:m.type, data:b64
+        added:m.added, type:m.type, data:b64,
+        pinned: !!m.pinned, pinnedAt: m.pinnedAt || 0
       });
     }
     const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
@@ -1026,7 +1127,8 @@ function handleRestoreFile(file){
         await idbPut(it.id, blob);
         meta.push({
           id:it.id, name:it.name, size:it.size,
-          added:it.added || Date.now(), type:it.type
+          added:it.added || Date.now(), type:it.type,
+          pinned: !!it.pinned, pinnedAt: it.pinnedAt || 0
         });
         added++;
       }
@@ -1124,7 +1226,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v11';
+        const CACHE = 'pdfvault-v12';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
