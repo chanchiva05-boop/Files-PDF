@@ -148,6 +148,7 @@
   button.primary:hover{box-shadow:0 12px 28px rgba(56,189,248,.45)}
   button.success{background:var(--grad-success);color:#04121f;box-shadow:0 8px 22px rgba(52,211,153,.3)}
   button.danger{background:var(--grad-danger);color:#fff;box-shadow:0 8px 22px rgba(248,113,113,.3)}
+  button.gold{background:var(--grad-gold);color:#3b2600;box-shadow:var(--shadow-gold)}
   button.ghost{background:rgba(255,255,255,.04);border:1px solid var(--border)}
   button.ghost:hover{background:rgba(255,255,255,.09)}
   button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -211,12 +212,6 @@
     font-size:.7rem;color:var(--muted);
   }
   .section-label.pinned .count-pill{background:rgba(251,191,36,.15);color:var(--gold)}
-  .section-label .hint-drag{
-    margin-left:auto;font-size:.7rem;font-weight:600;
-    color:var(--muted-2);text-transform:none;letter-spacing:0;
-    display:inline-flex;align-items:center;gap:5px;
-  }
-  .section-label .hint-drag svg{width:12px;height:12px;color:var(--muted-2)}
 
   .dropzone{
     position:relative;border-radius:var(--radius-lg);
@@ -302,21 +297,6 @@
   .card .pin-badge svg{width:12px;height:12px}
   .card.pinned .pin-badge{display:inline-flex}
 
-  .card .drag-handle{
-    position:absolute;top:10px;right:10px;z-index:2;
-    width:30px;height:30px;border-radius:9px;
-    background:rgba(0,0,0,.35);backdrop-filter:blur(6px);
-    display:grid;place-items:center;color:var(--muted);
-    cursor:grab;transition:all .2s;
-    border:1px solid rgba(255,255,255,.08);
-    touch-action:none;
-    -webkit-user-select:none;user-select:none;
-    -webkit-touch-callout:none;
-  }
-  .card .drag-handle:hover{background:rgba(94,234,212,.18);color:var(--accent);border-color:rgba(94,234,212,.35)}
-  .card .drag-handle:active{cursor:grabbing}
-  .card .drag-handle svg{width:15px;height:15px;pointer-events:none}
-
   .card .name{
     font-weight:700;font-size:.9rem;word-break:break-word;line-height:1.4;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -356,33 +336,6 @@
   }
   .thumb.placeholder svg{width:42px;height:42px;position:relative;z-index:1;color:var(--muted-2)}
   .card.pinned .thumb.placeholder svg{color:rgba(251,191,36,.75)}
-
-  .card.dragging{
-    opacity:.35;
-    transform:scale(.96) rotate(-1.5deg);
-    box-shadow:0 20px 50px rgba(0,0,0,.6);
-    cursor:grabbing;
-    z-index:100;
-    pointer-events:none;
-  }
-  .card.drop-before::after,
-  .card.drop-after::after{
-    content:"";position:absolute;left:0;right:0;height:3px;
-    background:var(--grad-accent);border-radius:2px;
-    box-shadow:0 0 10px rgba(94,234,212,.7);
-    z-index:5;
-  }
-  .card.drop-before::after{top:-2px}
-  .card.drop-after::after{bottom:-2px}
-
-  .card.dragging-touch{
-    opacity:.5;
-    transform:scale(.97);
-    box-shadow:0 20px 50px rgba(0,0,0,.6);
-    cursor:grabbing;
-    z-index:100;
-    pointer-events:none;
-  }
 
   .empty{
     text-align:center;padding:80px 22px;color:var(--muted);
@@ -507,15 +460,6 @@
   .fab:active{transform:scale(.95)}
   @media(min-width:721px){.fab{display:none}}
 
-  .mobile-order-btns{
-    display:none;gap:6px;
-  }
-  .mobile-order-btns button{
-    padding:0;height:44px;border-radius:11px;font-size:.74rem;
-    display:inline-flex;align-items:center;justify-content:center;
-    flex:1;min-width:0;
-  }
-
   @media(max-width:640px){
     body{padding-left:12px;padding-right:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
     .brand-logo{width:46px;height:46px;border-radius:12px}
@@ -546,11 +490,6 @@
     .rbox .btns button{height:44px}
     .restore-drop{padding:18px 14px}
     .card .pin-badge{font-size:.6rem;padding:3px 7px;top:7px;left:7px}
-    .card .drag-handle{width:28px;height:28px;top:7px;right:7px;border-radius:8px}
-    .card .drag-handle svg{width:14px;height:14px}
-    .section-label{font-size:.72rem;margin:14px 2px 8px}
-    .section-label .hint-drag{display:none}
-    .mobile-order-btns{display:flex}
   }
 
   @media(max-width:360px){
@@ -644,7 +583,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </div>
         <h3>Backup ទាំងអស់</h3>
-        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename ស្ថានភាព Pin និងលំដាប់រៀបចំ។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
+        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename និងស្ថានភាព Pin។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
         <button class="success" id="btnBackup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           បង្កើត Backup
@@ -656,7 +595,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <h3>Restore ពី Backup</h3>
-        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះ ស្ថានភាព Pin និងលំដាប់ នឹងត្រូវបានរក្សាទុកដដែល។</p>
+        <p>អូសឯកសារ JSON មកទម្លាក់ខាងក្រោម ឬចុចដើម្បីជ្រើសរើស។ ឈ្មោះឯកសារ និងស្ថានភាព Pin នឹងត្រូវបានរក្សាទុកដដែល។</p>
         <div class="restore-drop" id="restoreDrop">
           <div class="rd-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -769,12 +708,7 @@ function idbClear(){
 function loadMeta(){
   try{
     const arr = JSON.parse(localStorage.getItem(LS_KEY)) || [];
-    return arr.map((x,i)=>({
-      ...x,
-      pinned: !!x.pinned,
-      pinnedAt: x.pinnedAt || 0,
-      order: (typeof x.order === 'number') ? x.order : i
-    }));
+    return arr.map(x=>({ ...x, pinned: !!x.pinned, pinnedAt: x.pinnedAt || 0 }));
   }catch{ return []; }
 }
 function saveMeta(){
@@ -880,9 +814,6 @@ async function addFiles(fileList){
   prog.classList.add('show');
   bar.style.width = '0%';
 
-  const minOrder = meta.length ? Math.min(...meta.map(m=>m.order)) : 0;
-  let nextOrder = minOrder - 1;
-
   let ok = 0;
   for(let i=0;i<files.length;i++){
     const f = files[i];
@@ -892,8 +823,7 @@ async function addFiles(fileList){
       meta.push({
         id, name:f.name, size:f.size,
         added:Date.now(), type:f.type || 'application/pdf',
-        pinned:false, pinnedAt:0,
-        order: nextOrder--
+        pinned:false, pinnedAt:0
       });
       ok++;
     }catch(e){
@@ -921,9 +851,6 @@ const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
 const ICON_PIN_FILLED = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
-const ICON_GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>';
-const ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
-const ICON_DOWN_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
 function buildCard(m, i){
   const card = document.createElement('div');
@@ -933,17 +860,12 @@ function buildCard(m, i){
   card.title = 'ចុចដើម្បីបើកក្នុង Chrome';
   card.innerHTML = `
     <div class="pin-badge">${ICON_PIN_FILLED} Pin</div>
-    <div class="drag-handle" data-act="drag" title="អូសដើម្បីរៀបចំ">${ICON_GRIP}</div>
     <div class="thumb placeholder">${ICON_PDF}</div>
     <div class="name" title="${escapeHtml(m.name)}">${highlightMatch(m.name, searchQuery)}</div>
     <div class="meta">
       <span>${fmtSize(m.size)}</span>
       <span class="sep">•</span>
       <span>${new Date(m.added).toLocaleDateString('km-KH')}</span>
-    </div>
-    <div class="mobile-order-btns">
-      <button class="ghost" data-act="up" data-id="${m.id}" title="ឡើងលើ" aria-label="ឡើងលើ">${ICON_UP} ឡើង</button>
-      <button class="ghost" data-act="down" data-id="${m.id}" title="ចុះក្រោម" aria-label="ចុះក្រោម">${ICON_DOWN_ARROW} ចុះ</button>
     </div>
     <div class="actions">
       <button class="primary open-btn" data-act="open" data-id="${m.id}">${ICON_OPEN} បើក</button>
@@ -1014,8 +936,8 @@ function render(){
   }
   noResults.style.display='none';
 
-  const pinned = filtered.filter(m=>m.pinned).sort((a,b)=>a.order-b.order);
-  const regular = filtered.filter(m=>!m.pinned).sort((a,b)=>a.order-b.order);
+  const pinned = filtered.filter(m=>m.pinned).sort((a,b)=>(b.pinnedAt||0)-(a.pinnedAt||0));
+  const regular = filtered.filter(m=>!m.pinned).sort((a,b)=>b.added-a.added);
 
   if(pinned.length){
     const lbl = document.createElement('div');
@@ -1024,22 +946,19 @@ function render(){
     container.appendChild(lbl);
     const g = document.createElement('div');
     g.className = 'grid';
-    g.dataset.group = 'pinned';
     pinned.forEach((m,i)=> g.appendChild(buildCard(m,i)));
     container.appendChild(g);
   }
 
   if(regular.length){
-    const lbl = document.createElement('div');
-    lbl.className = 'section-label regular';
-    lbl.innerHTML = `${ICON_PDF} ឯកសារផ្សេងទៀត <span class="count-pill">${regular.length}</span>`
-      + (regular.length > 1
-        ? `<span class="hint-drag">${ICON_GRIP} អូសដើម្បីរៀបចំ</span>`
-        : '');
-    container.appendChild(lbl);
+    if(pinned.length){
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label regular';
+      lbl.innerHTML = `${ICON_PDF} ឯកសារផ្សេងទៀត <span class="count-pill">${regular.length}</span>`;
+      container.appendChild(lbl);
+    }
     const g = document.createElement('div');
     g.className = 'grid';
-    g.dataset.group = 'regular';
     regular.forEach((m,i)=> g.appendChild(buildCard(m, i + pinned.length)));
     container.appendChild(g);
   }
@@ -1047,10 +966,7 @@ function render(){
 
 document.getElementById('listContainer').addEventListener('click', async e=>{
   const btn = e.target.closest('button[data-act]');
-  const handle = e.target.closest('.drag-handle');
   const card = e.target.closest('.card');
-
-  if(handle) return;
 
   if(btn){
     e.stopPropagation();
@@ -1062,8 +978,6 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
     if(act==='delete')    deleteFile(m);
     if(act==='rename')    openRename(m);
     if(act==='pin')       togglePin(m);
-    if(act==='up')        moveByStep(m, -1);
-    if(act==='down')      moveByStep(m, +1);
     return;
   }
 
@@ -1073,30 +987,9 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
   }
 });
 
-function moveByStep(m, dir){
-  const group = meta.filter(x=>x.pinned === m.pinned).sort((a,b)=>a.order-b.order);
-  const idx = group.findIndex(x=>x.id===m.id);
-  if(idx < 0) return;
-  const swapIdx = idx + dir;
-  if(swapIdx < 0 || swapIdx >= group.length){
-    toast(dir < 0 ? 'នៅលើគេបំផុតហើយ' : 'នៅក្រោមគេបំផុតហើយ','error');
-    return;
-  }
-  const other = group[swapIdx];
-  const tmp = m.order;
-  m.order = other.order;
-  other.order = tmp;
-  saveMeta();
-  render();
-}
-
 function togglePin(m){
   m.pinned = !m.pinned;
   m.pinnedAt = m.pinned ? Date.now() : 0;
-  if(m.pinned){
-    const pinnedOrders = meta.filter(x=>x.pinned && x.id!==m.id).map(x=>x.order);
-    m.order = pinnedOrders.length ? Math.min(...pinnedOrders) - 1 : -1;
-  }
   saveMeta();
   render();
   toast(m.pinned ? '📌 Pin រួចរាល់' : 'ដក Pin រួចរាល់', 'ok');
@@ -1174,260 +1067,6 @@ document.getElementById('renameInput').addEventListener('keydown', e=>{
   if(e.key==='Escape') closeRename();
 });
 
-/* ================= DRAG & DROP SYSTEM v14 ================= */
-(function initDragDrop(){
-  const container = document.getElementById('listContainer');
-  let dragCard = null;
-  let dragId = null;
-  let dragGroup = null;
-  let isTouch = false;
-  let longPressTimer = null;
-  let startX = 0, startY = 0;
-  let currentX = 0, currentY = 0;
-  let activeMoveHandler = null;
-  let activeEndHandler = null;
-
-  function vibrate(ms){
-    if(navigator.vibrate) try{ navigator.vibrate(ms); }catch{}
-  }
-
-  function clearIndicators(){
-    container.querySelectorAll('.card').forEach(c=>{
-      c.classList.remove('drop-before','drop-after');
-    });
-  }
-
-  function findCardAt(x, y){
-    const el = document.elementFromPoint(x, y);
-    if(!el) return null;
-    const card = el.closest('.card');
-    if(!card) return null;
-    if(card.classList.contains('dragging') || card.classList.contains('dragging-touch')) return null;
-    return card;
-  }
-
-  function findGrid(group){
-    return container.querySelector(`.grid[data-group="${group}"]`);
-  }
-
-  function updateDropIndicator(x, y){
-    if(!dragCard) return;
-    clearIndicators();
-    const grid = findGrid(dragGroup);
-    if(!grid) return;
-
-    const cards = [...grid.querySelectorAll('.card')].filter(c=>
-      !c.classList.contains('dragging') && !c.classList.contains('dragging-touch')
-    );
-    if(!cards.length) return;
-
-    let target = null;
-    let place = 'after';
-    for(const c of cards){
-      const r = c.getBoundingClientRect();
-      const mid = r.top + r.height / 2;
-      if(y < mid){ target = c; place = 'before'; break; }
-      target = c; place = 'after';
-    }
-    if(!target) return;
-    const r = target.getBoundingClientRect();
-    if(y < r.top || y > r.bottom) return;
-    target.classList.add(place === 'before' ? 'drop-before' : 'drop-after');
-  }
-
-  function autoScroll(y){
-    const edge = 80;
-    const h = window.innerHeight;
-    if(y < edge){
-      window.scrollBy(0, -Math.max(4, (edge - y) / 3));
-    }else if(y > h - edge){
-      window.scrollBy(0, Math.max(4, (y - (h - edge)) / 3));
-    }
-  }
-
-  function getOrderedIdsInGroup(group){
-    const grid = findGrid(group);
-    if(!grid) return [];
-    return [...grid.querySelectorAll('.card')].map(c=>c.dataset.id);
-  }
-
-  function applyNewOrder(newIds){
-    const group = dragGroup;
-    const otherGroup = group === 'pinned' ? 'regular' : 'pinned';
-    const otherIds = getOrderedIdsInGroup(otherGroup).filter(id=>id !== dragId);
-    const newIdsFiltered = newIds.filter(id=>id !== dragId);
-    newIdsFiltered.push(dragId);
-
-    if(group === 'pinned'){
-      newIdsFiltered.forEach((id,i)=>{ const m=meta.find(x=>x.id===id); if(m) m.order = i; });
-      otherIds.forEach((id,i)=>{ const m=meta.find(x=>x.id===id); if(m) m.order = 1000 + i; });
-    }else{
-      newIdsFiltered.forEach((id,i)=>{ const m=meta.find(x=>x.id===id); if(m) m.order = 1000 + i; });
-      otherIds.forEach((id,i)=>{ const m=meta.find(x=>x.id===id); if(m) m.order = i; });
-    }
-    saveMeta();
-    render();
-    toast('រៀបចំលំដាប់រួចរាល់','ok');
-  }
-
-  function finalizeDrop(x, y){
-    if(!dragCard) return;
-    const grid = findGrid(dragGroup);
-    if(!grid){ cleanup(); return; }
-
-    const cards = [...grid.querySelectorAll('.card')].filter(c=>
-      !c.classList.contains('dragging') && !c.classList.contains('dragging-touch')
-    );
-    const newIds = [];
-    let inserted = false;
-    for(const c of cards){
-      const r = c.getBoundingClientRect();
-      const mid = r.top + r.height / 2;
-      if(!inserted && y < mid){
-        newIds.push(dragId);
-        inserted = true;
-      }
-      newIds.push(c.dataset.id);
-    }
-    if(!inserted) newIds.push(dragId);
-
-    const oldIds = getOrderedIdsInGroup(dragGroup);
-    if(newIds.join(',') === oldIds.join(',')){
-      cleanup();
-      return;
-    }
-    cleanup();
-    applyNewOrder(newIds);
-  }
-
-  function cleanup(){
-    if(dragCard){
-      dragCard.classList.remove('dragging','dragging-touch');
-      dragCard.style.transform = '';
-    }
-    dragCard = null;
-    dragId = null;
-    dragGroup = null;
-    clearIndicators();
-    document.body.style.userSelect = '';
-    document.body.style.webkitUserSelect = '';
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-  }
-
-  function beginDrag(card, grid, touch){
-    dragCard = card;
-    dragId = card.dataset.id;
-    dragGroup = grid.dataset.group;
-    isTouch = touch;
-    card.classList.add(touch ? 'dragging-touch' : 'dragging');
-    document.body.style.userSelect = 'none';
-    document.body.style.webkitUserSelect = 'none';
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    vibrate(20);
-  }
-
-  function endDragAt(x, y){
-    if(!dragCard){ cleanup(); return; }
-    vibrate(15);
-    finalizeDrop(x, y);
-  }
-
-  /* ===== TOUCH EVENTS (mobile) ===== */
-  container.addEventListener('touchstart', e=>{
-    const handle = e.target.closest('.drag-handle');
-    if(!handle) return;
-    const card = handle.closest('.card');
-    const grid = card.closest('.grid');
-    if(!card || !grid) return;
-
-    const t = e.touches[0];
-    startX = currentX = t.clientX;
-    startY = currentY = t.clientY;
-
-    if(longPressTimer) clearTimeout(longPressTimer);
-    longPressTimer = setTimeout(()=>{
-      longPressTimer = null;
-      beginDrag(card, grid, true);
-      updateDropIndicator(currentX, currentY);
-    }, 220);
-  }, {passive: true});
-
-  container.addEventListener('touchmove', e=>{
-    if(!e.touches[0]) return;
-    const t = e.touches[0];
-    currentX = t.clientX;
-    currentY = t.clientY;
-
-    if(longPressTimer){
-      const dx = Math.abs(currentX - startX);
-      const dy = Math.abs(currentY - startY);
-      if(dx > 12 || dy > 12){
-        clearTimeout(longPressTimer);
-        longPressTimer = null;
-      }
-      return;
-    }
-
-    if(dragCard){
-      e.preventDefault();
-      updateDropIndicator(currentX, currentY);
-      autoScroll(currentY);
-    }
-  }, {passive: false});
-
-  function onTouchEnd(e){
-    if(longPressTimer){
-      clearTimeout(longPressTimer);
-      longPressTimer = null;
-    }
-    if(!dragCard) return;
-    const t = e.changedTouches && e.changedTouches[0];
-    const x = t ? t.clientX : currentX;
-    const y = t ? t.clientY : currentY;
-    e.preventDefault();
-    endDragAt(x, y);
-  }
-  container.addEventListener('touchend', onTouchEnd, {passive: false});
-  container.addEventListener('touchcancel', onTouchEnd, {passive: false});
-
-  /* ===== MOUSE EVENTS (desktop) ===== */
-  container.addEventListener('mousedown', e=>{
-    if(e.button !== 0) return;
-    const handle = e.target.closest('.drag-handle');
-    if(!handle) return;
-    const card = handle.closest('.card');
-    const grid = card.closest('.grid');
-    if(!card || !grid) return;
-    e.preventDefault();
-    startX = currentX = e.clientX;
-    startY = currentY = e.clientY;
-    beginDrag(card, grid, false);
-
-    activeMoveHandler = ev=>{
-      currentX = ev.clientX;
-      currentY = ev.clientY;
-      updateDropIndicator(currentX, currentY);
-      autoScroll(currentY);
-    };
-    activeEndHandler = ev=>{
-      window.removeEventListener('mousemove', activeMoveHandler);
-      window.removeEventListener('mouseup', activeEndHandler);
-      activeMoveHandler = null;
-      activeEndHandler = null;
-      endDragAt(ev.clientX, ev.clientY);
-    };
-    window.addEventListener('mousemove', activeMoveHandler);
-    window.addEventListener('mouseup', activeEndHandler);
-  });
-
-  container.addEventListener('dragstart', e=>e.preventDefault());
-  container.addEventListener('contextmenu', e=>{
-    if(e.target.closest('.drag-handle')) e.preventDefault();
-  });
-})();
-
 document.getElementById('btnBackup').onclick = async ()=>{
   if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return; }
   const btn = document.getElementById('btnBackup');
@@ -1435,24 +1074,19 @@ document.getElementById('btnBackup').onclick = async ()=>{
   const oldText = btn.innerHTML;
   btn.textContent = 'កំពុងបង្កើត...';
   try{
-    const sorted = [...meta].sort((a,b)=>{
-      if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-      return a.order - b.order;
-    });
     const payload = {
       app:'PDFVault', version:1,
       exportedAt:new Date().toISOString(),
-      count:sorted.length, items:[]
+      count:meta.length, items:[]
     };
-    for(const m of sorted){
+    for(const m of meta){
       const blob = await idbGet(m.id);
       if(!blob) continue;
       const b64 = await blobToBase64(blob);
       payload.items.push({
         id:m.id, name:m.name, size:m.size,
         added:m.added, type:m.type, data:b64,
-        pinned: !!m.pinned, pinnedAt: m.pinnedAt || 0,
-        order: m.order
+        pinned: !!m.pinned, pinnedAt: m.pinnedAt || 0
       });
     }
     const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
@@ -1487,7 +1121,6 @@ function handleRestoreFile(file){
         throw new Error('ឯកសារ backup មិនត្រឹមត្រូវ');
 
       let added=0, skipped=0;
-      let nextOrder = meta.length ? Math.min(...meta.map(m=>m.order)) - 1 : 0;
       for(const it of payload.items){
         if(meta.some(m=>m.id===it.id)){ skipped++; continue; }
         const blob = base64ToBlob(it.data, it.type || 'application/pdf');
@@ -1495,8 +1128,7 @@ function handleRestoreFile(file){
         meta.push({
           id:it.id, name:it.name, size:it.size,
           added:it.added || Date.now(), type:it.type,
-          pinned: !!it.pinned, pinnedAt: it.pinnedAt || 0,
-          order: (typeof it.order === 'number') ? it.order : nextOrder--
+          pinned: !!it.pinned, pinnedAt: it.pinnedAt || 0
         });
         added++;
       }
@@ -1594,7 +1226,7 @@ if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v14';
+        const CACHE = 'pdfvault-v12';
         const ASSETS = ['./', './index.html', './icon-512.png'];
         self.addEventListener('install', e=>{
           self.skipWaiting();
