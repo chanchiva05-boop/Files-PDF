@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDF Vault">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<title>PDF Vault</title>
+<style>
+  :root{
+    --bg-0:#070b14;
+    --bg-1:#0d1424;
+    --bg-2:#131c31;
+    --surface:rgba(20,29,48,.72);
+    --surface-solid:#141d30;
+    --surface-2:#1b2740;
+    --border:rgba(255,255,255,.08);
+    --border-strong:rgba(255,255,255,.14);
+    --text:#eaf1ff;
+    --muted:#8ea0bf;
+    --muted-2:#64748b;
+    --accent:#5eead4;
+    --accent-2:#38bdf8;
+    --accent-3:#a78bfa;
+    --success:#34d399;
+    --danger:#f87171;
+    --warning:#fbbf24;
+    --grad-accent:linear-gradient(135deg,#5eead4 0%,#38bdf8 55%,#a78bfa 100%);
+    --grad-danger:linear-gradient(135deg,#f87171,#ef4444);
+    --grad-success:linear-gradient(135deg,#34d399,#10b981);
+    --shadow-sm:0 4px 14px rgba(0,0,0,.25);
+    --shadow-md:0 10px 30px rgba(0,0,0,.35);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+    --radius:16px;
+    --radius-sm:12px;
+    --radius-lg:22px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Khmer OS Battambang','Kantumruy Pro','Segoe UI',system-ui,-apple-system,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%,rgba(94,234,212,.12),transparent 60%),
+      radial-gradient(900px 500px at 100% 0%,rgba(167,139,250,.12),transparent 55%),
+      radial-gradient(800px 600px at 50% 120%,rgba(56,189,248,.10),transparent 60%),
+      linear-gradient(180deg,var(--bg-0),var(--bg-1) 40%,var(--bg-2));
+    background-attachment:fixed;
+    min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 90px);
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1120px;margin:0 auto;position:relative}
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:14px;margin-bottom:22px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-logo{
+    width:46px;height:46px;border-radius:14px;
+    background:var(--grad-accent);
+    display:grid;place-items:center;
+    box-shadow:0 10px 30px rgba(56,189,248,.35),inset 0 1px 0 rgba(255,255,255,.4);
+    position:relative;overflow:hidden;
+  }
+  .brand-logo::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),transparent 55%);
+    pointer-events:none;
+  }
+  .brand-logo svg{width:26px;height:26px;color:#06121f;position:relative;z-index:1}
+  .brand-text h1{
+    font-size:1.18rem;font-weight:800;letter-spacing:.2px;
+    background:linear-gradient(90deg,#eaf1ff,#a9c4ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    line-height:1.1;
+  }
+  .brand-text p{font-size:.72rem;color:var(--muted);margin-top:2px}
+  .badge{
+    background:var(--surface);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    color:var(--muted);font-size:.78rem;font-weight:600;
+    padding:8px 14px;border-radius:999px;border:1px solid var(--border);
+    display:inline-flex;align-items:center;gap:8px;
+    box-shadow:var(--shadow-sm);
+  }
+  .badge .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--success);box-shadow:0 0 10px var(--success);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .tabs{
+    display:flex;gap:6px;padding:6px;border-radius:18px;
+    background:var(--surface);backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--border);
+    margin-bottom:22px;position:sticky;top:calc(env(safe-area-inset-top) + 10px);
+    z-index:50;box-shadow:var(--shadow-md);
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:1;min-width:110px;padding:12px 14px;border:none;border-radius:12px;
+    background:transparent;color:var(--muted);font-size:.88rem;font-weight:700;
+    cursor:pointer;transition:all .3s var(--ease);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    white-space:nowrap;font-family:inherit;position:relative;
+  }
+  .tab svg{width:17px;height:17px;flex-shrink:0}
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .tab.active{
+    color:#04121f;background:var(--grad-accent);
+    box-shadow:0 8px 22px rgba(56,189,248,.35);
+  }
+  .tab .count{
+    background:rgba(0,0,0,.28);padding:2px 8px;border-radius:999px;
+    font-size:.7rem;font-weight:800;min-width:22px;text-align:center;
+  }
+  .tab.active .count{background:rgba(0,0,0,.22);color:#04121f}
+
+  .panel{display:none;animation:fadeUp .35s var(--ease)}
+  .panel.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  button{
+    cursor:pointer;border:none;border-radius:12px;padding:10px 16px;
+    font-size:.88rem;font-weight:700;color:var(--text);
+    background:var(--surface-2);transition:all .2s var(--ease);
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    font-family:inherit;position:relative;overflow:hidden;
+  }
+  button svg{width:16px;height:16px;flex-shrink:0}
+  button:hover{transform:translateY(-2px);background:#22324f}
+  button:active{transform:translateY(0) scale(.98)}
+  button.primary{background:var(--grad-accent);color:#04121f;box-shadow:0 8px 22px rgba(56,189,248,.3)}
+  button.primary:hover{box-shadow:0 12px 28px rgba(56,189,248,.45)}
+  button.success{background:var(--grad-success);color:#04121f;box-shadow:0 8px 22px rgba(52,211,153,.3)}
+  button.danger{background:var(--grad-danger);color:#fff;box-shadow:0 8px 22px rgba(248,113,113,.3)}
+  button.ghost{background:rgba(255,255,255,.04);border:1px solid var(--border)}
+  button.ghost:hover{background:rgba(255,255,255,.09)}
+  button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  .dropzone{
+    position:relative;border-radius:var(--radius-lg);
+    padding:56px 22px;text-align:center;cursor:pointer;
+    background:
+      linear-gradient(180deg,rgba(94,234,212,.06),rgba(56,189,248,.04));
+    border:2px dashed rgba(94,234,212,.4);
+    transition:all .3s var(--ease);overflow:hidden;
+  }
+  .dropzone::before{
+    content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;
+    background:var(--grad-accent);opacity:0;transition:opacity .3s;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+  .dropzone:hover::before,.dropzone.drag::before{opacity:1}
+  .dropzone:hover{background:linear-gradient(180deg,rgba(94,234,212,.10),rgba(56,189,248,.06))}
+  .dropzone.drag{transform:scale(1.01);border-color:var(--success)}
+  .dz-icon{
+    width:78px;height:78px;margin:0 auto 16px;border-radius:22px;
+    background:var(--grad-accent);display:grid;place-items:center;
+    box-shadow:0 16px 40px rgba(56,189,248,.4),inset 0 2px 0 rgba(255,255,255,.4);
+    animation:float 3.5s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .dz-icon svg{width:38px;height:38px;color:#04121f}
+  .dropzone .title{font-weight:800;font-size:1.02rem;margin-bottom:6px}
+  .dropzone .hint{color:var(--muted);font-size:.84rem}
+
+  .stats{
+    display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;font-size:.82rem;
+  }
+  .stat-chip{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--surface);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--border);border-radius:12px;
+    padding:9px 14px;color:var(--muted);box-shadow:var(--shadow-sm);
+  }
+  .stat-chip b{color:var(--accent);font-weight:800}
+  .stat-chip svg{width:15px;height:15px;color:var(--accent)}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--surface);backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-radius:var(--radius);padding:14px;
+    display:flex;flex-direction:column;gap:11px;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow-sm);
+    transition:all .3s var(--ease);
+    animation:cardIn .4s var(--ease) backwards;
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:var(--grad-accent);opacity:0;transition:opacity .3s;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:transparent}
+  .card:hover::before{opacity:1}
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .card .name{
+    font-weight:700;font-size:.9rem;word-break:break-word;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;min-height:2.6em;
+  }
+  .card .meta{
+    font-size:.72rem;color:var(--muted);
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .card .meta .sep{opacity:.4}
+  .card .actions{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+  .card .actions button{
+    flex:1;padding:9px 6px;font-size:.75rem;border-radius:10px;min-width:0;
+  }
+  .card .actions button.icon-btn{
+    flex:0 0 auto;padding:9px 11px;
+  }
+
+  .thumb{
+    width:100%;height:128px;border-radius:12px;object-fit:cover;
+    background:linear-gradient(160deg,#0d1628,#0a1120);
+    border:1px solid rgba(255,255,255,.05);
+    display:block;
+  }
+  .thumb.placeholder{
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted-2);position:relative;overflow:hidden;
+  }
+  .thumb.placeholder::after{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(135deg,transparent 0 12px,rgba(255,255,255,.02) 12px 13px),
+      radial-gradient(circle at 50% 40%,rgba(94,234,212,.10),transparent 60%);
+  }
+  .thumb.placeholder svg{width:42px;height:42px;position:relative;z-index:1;color:var(--muted-2)}
+
+  .empty{
+    text-align:center;padding:80px 22px;color:var(--muted);
+    border:1px dashed var(--border);border-radius:var(--radius-lg);
+    background:rgba(255,255,255,.02);
+  }
+  .empty svg{width:64px;height:64px;color:var(--muted-2);margin-bottom:14px;opacity:.7}
+  .empty .t{font-weight:800;color:var(--text);margin-bottom:6px;font-size:1rem}
+  .empty .s{font-size:.85rem}
+
+  .backup-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.backup-grid{grid-template-columns:1fr}}
+  .bcard{
+    background:var(--surface);backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-radius:var(--radius-lg);padding:24px;
+    border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;
+    box-shadow:var(--shadow-sm);transition:all .3s var(--ease);position:relative;overflow:hidden;
+  }
+  .bcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .bcard .bicon{
+    width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .bcard .bicon svg{width:28px;height:28px;color:#04121f}
+  .bcard.backup .bicon{background:var(--grad-success)}
+  .bcard.restore .bicon{background:var(--grad-accent)}
+  .bcard.dangerzone .bicon{background:var(--grad-danger)}
+  .bcard h3{font-size:1.02rem;font-weight:800}
+  .bcard p{color:var(--muted);font-size:.83rem;line-height:1.65;flex:1}
+  .bcard button{width:100%;padding:12px}
+  .bcard.dangerzone{border-color:rgba(248,113,113,.25);background:rgba(248,113,113,.04)}
+
+  #toast{
+    position:fixed;bottom:calc(env(safe-area-inset-bottom) + 26px);
+    left:50%;transform:translateX(-50%) translateY(140px);
+    background:var(--surface-solid);color:var(--text);
+    padding:13px 22px;border-radius:14px;
+    box-shadow:var(--shadow-lg);transition:all .4s var(--ease);
+    z-index:9999;border:1px solid var(--border);
+    max-width:90vw;font-size:.88rem;font-weight:600;
+    display:flex;align-items:center;gap:10px;
+  }
+  #toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast.error::before{background:var(--danger)}
+  #toast.ok::before{background:var(--success)}
+
+  .modal{
+    position:fixed;inset:0;background:rgba(3,7,15,.78);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;padding:16px;z-index:1000;
+    animation:modalFade .25s ease;
+  }
+  .modal.show{display:flex}
+  @keyframes modalFade{from{opacity:0}to{opacity:1}}
+  .modal-box{
+    background:var(--surface-solid);border-radius:var(--radius-lg);
+    max-width:960px;width:100%;max-height:92vh;
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);
+    animation:modalPop .3s var(--ease);
+  }
+  @keyframes modalPop{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+  .modal-head{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:15px 18px;border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.02);
+  }
+  .modal-head h3{font-size:.95rem;font-weight:700;word-break:break-word;flex:1}
+  .modal-body{flex:1;overflow:auto;background:#050a14}
+  .modal-body iframe{width:100%;height:76vh;border:none;display:block}
+
+  .rbox{
+    background:var(--surface-solid);border-radius:var(--radius-lg);
+    max-width:500px;width:100%;padding:26px;
+    border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);
+    animation:modalPop .3s var(--ease);
+  }
+  .rbox h3{font-size:1rem;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .rbox h3 svg{width:20px;height:20px;color:var(--accent)}
+  .rbox .field{position:relative}
+  .rbox input{
+    width:100%;padding:13px 15px;border-radius:12px;
+    border:1px solid var(--border);background:#0a1220;color:var(--text);
+    font-size:.95rem;font-family:inherit;outline:none;transition:all .2s;
+  }
+  .rbox input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(94,234,212,.14);background:#0c1626}
+  .rbox .hint{font-size:.76rem;color:var(--muted);margin-top:9px;display:flex;align-items:center;gap:6px}
+  .rbox .hint svg{width:14px;height:14px;flex-shrink:0}
+  .rbox .btns{display:flex;gap:10px;margin-top:20px}
+  .rbox .btns button{flex:1;padding:12px}
+
+  .progress{
+    height:7px;background:rgba(255,255,255,.06);border-radius:99px;
+    overflow:hidden;margin-top:16px;display:none;
+  }
+  .progress.show{display:block}
+  .progress-bar{
+    height:100%;background:var(--grad-accent);width:0%;
+    transition:width .25s var(--ease);border-radius:99px;
+    box-shadow:0 0 14px rgba(94,234,212,.6);
+  }
+
+  .fab{
+    position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);
+    width:60px;height:60px;border-radius:20px;border:none;
+    background:var(--grad-accent);color:#04121f;
+    display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 14px 34px rgba(56,189,248,.5);
+    transition:all .3s var(--ease);z-index:60;
+  }
+  .fab svg{width:28px;height:28px}
+  .fab:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 18px 42px rgba(56,189,248,.65)}
+  .fab:active{transform:scale(.95)}
+  @media(min-width:721px){.fab{display:none}}
+
+  @media(max-width:640px){
+    body{padding-left:12px;padding-right:12px}
+    .brand-logo{width:42px;height:42px;border-radius:12px}
+    .brand-text h1{font-size:1.05rem}
+    .tab{padding:11px 8px;font-size:.8rem;min-width:96px}
+    .tab .count{font-size:.65rem;padding:1px 6px}
+    .card .actions button{font-size:.72rem;padding:8px 4px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+    .thumb{height:105px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>PDF Vault</h1>
+        <p>ផ្ទុក PDF ដោយសុវត្ថិភាព ក្នុង Browser</p>
+      </div>
+    </div>
+    <div class="badge"><span class="dot"></span><span id="headerBadge">0 ឯកសារ</span></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="files">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      ឯកសារ <span class="count" id="tabCount">0</span>
+    </button>
+    <button class="tab" data-tab="upload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload
+    </button>
+    <button class="tab" data-tab="backup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+      Backup
+    </button>
+  </div>
+
+  <div class="panel active" id="panel-files">
+    <div class="stats" id="stats"></div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+      <div class="t">មិនទាន់មាន PDF នៅឡើយទេ</div>
+      <div class="s">ចុចប៊ូតុង + ខាងក្រោម ឬចូល Tab Upload</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-upload">
+    <div class="dropzone" id="dropzone">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><polyline points="9 15 12 12 15 15"/></svg>
+      </div>
+      <div class="title">អូស PDF មកទម្លាក់ទីនេះ</div>
+      <div class="hint">ឬចុចដើម្បីជ្រើសរើស • អាចជ្រើសបានច្រើនឯកសារ</div>
+      <input type="file" id="fileInput" accept="application/pdf" multiple hidden>
+    </div>
+    <div class="progress" id="uploadProgress"><div class="progress-bar" id="uploadBar"></div></div>
+    <div class="stats" style="margin-top:18px;justify-content:center">
+      <div class="stat-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        ឯកសារត្រូវបានរក្សាទុកក្នុងឧបករណ៍របស់អ្នកតែប៉ុណ្ណោះ
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-backup">
+    <div class="backup-grid">
+      <div class="bcard backup">
+        <div class="bicon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <h3>Backup ទាំងអស់</h3>
+        <p>បង្កើតឯកសារ JSON តែមួយដែលមាន PDF ទាំងអស់ (Base64) រួមទាំងឈ្មោះដែលបាន Rename។ យកទៅដាក់លើឧបករណ៍ផ្សេងបានយ៉ាងងាយ។</p>
+        <button class="success" id="btnBackup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          បង្កើត Backup
+        </button>
+      </div>
+
+      <div class="bcard restore">
+        <div class="bicon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3>Restore ពី Backup</h3>
+        <p>ជ្រើសរើសឯកសារ JSON ដែលបានបង្កើតពី Backup។ ឈ្មោះឯកសារដែលបាន Rename នឹងត្រូវបានរក្សាទុកដដែល។</p>
+        <button class="primary" id="btnRestore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          ជ្រើសរើស Backup
+        </button>
+        <input type="file" id="restoreInput" accept=".json" hidden>
+      </div>
+
+      <div class="bcard dangerzone" style="grid-column:1/-1">
+        <div class="bicon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </div>
+        <h3>លុបឯកសារទាំងអស់</h3>
+        <p>លុប PDF ទាំងអស់ចេញពី Browser។ សកម្មភាពនេះមិនអាចស្តារវិញបានទេ លុះត្រាតែអ្នកមាន Backup។</p>
+        <button class="danger" id="btnClearAll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          លុបទាំងអស់
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fabUpload" title="Upload">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="danger" id="modalClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        បិទ
+      </button>
+    </div>
+    <div class="modal-body"><iframe id="modalFrame"></iframe></div>
+  </div>
+</div>
+
+<div class="modal" id="renameModal">
+  <div class="rbox">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      ប្តូរឈ្មោះឯកសារ
+    </h3>
+    <div class="field">
+      <input type="text" id="renameInput" placeholder="ឈ្មោះថ្មី..." maxlength="200" autocomplete="off">
+    </div>
+    <div class="hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      ឈ្មោះនេះនឹងជាប់ក្នុង Backup ផងដែរ
+    </div>
+    <div class="btns">
+      <button class="ghost" id="renameCancel">បោះបង់</button>
+      <button class="primary" id="renameSave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        រក្សាទុក
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const LS_KEY   = 'pdfvault_meta_v1';
+const DB_NAME  = 'pdfvault_db';
+const STORE    = 'files';
+
+let db = null;
+const meta = loadMeta();
+let renamingId = null;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded = e=>{
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains(STORE))
+        d.createObjectStore(STORE,{keyPath:'id'});
+    };
+    req.onsuccess = e=>resolve(e.target.result);
+    req.onerror   = e=>reject(e.target.error);
+  });
+}
+function idbPut(id, blob){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put({id, blob});
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  });
+}
+function idbGet(id){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(STORE,'readonly');
+    const r = tx.objectStore(STORE).get(id);
+    r.onsuccess=()=>res(r.result ? r.result.blob : null);
+    r.onerror=e=>rej(e.target.error);
+  });
+}
+function idbDel(id){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  });
+}
+function idbClear(){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  });
+}
+
+function loadMeta(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+  catch{ return []; }
+}
+function saveMeta(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(meta)); }
+  catch(e){ toast('localStorage ពេញ! សូមលុបឯកសារចាស់ខ្លះ','error'); }
+}
+
+const uid = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmtSize = b=>{
+  if(b<1024) return b+' B';
+  if(b<1048576) return (b/1024).toFixed(1)+' KB';
+  if(b<1073741824) return (b/1048576).toFixed(2)+' MB';
+  return (b/1073741824).toFixed(2)+' GB';
+};
+function toast(msg,type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show '+type;
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.className='',3200);
+}
+function blobToBase64(blob){
+  return new Promise((res,rej)=>{
+    const fr = new FileReader();
+    fr.onload = ()=> res(fr.result.split(',')[1]);
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+function base64ToBlob(b64,type='application/pdf'){
+  const bin = atob(b64);
+  const len = bin.length;
+  const arr = new Uint8Array(len);
+  for(let i=0;i<len;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type});
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+function switchTab(name){
+  const t = document.querySelector(`.tab[data-tab="${name}"]`);
+  if(t) t.click();
+}
+
+async function addFiles(fileList){
+  const files = [...fileList].filter(f=>
+    f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+  );
+  if(!files.length){ toast('រកមិនឃើញឯកសារ PDF ទេ','error'); return; }
+
+  const prog = document.getElementById('uploadProgress');
+  const bar  = document.getElementById('uploadBar');
+  prog.classList.add('show');
+  bar.style.width = '0%';
+
+  let ok = 0;
+  for(let i=0;i<files.length;i++){
+    const f = files[i];
+    const id = uid();
+    try{
+      await idbPut(id, f);
+      meta.push({
+        id, name:f.name, size:f.size,
+        added:Date.now(), type:f.type || 'application/pdf'
+      });
+      ok++;
+    }catch(e){
+      console.error(e);
+      toast('បរាជ័យ: '+f.name,'error');
+    }
+    bar.style.width = ((i+1)/files.length*100)+'%';
+  }
+
+  saveMeta();
+  render();
+  toast(`បន្ថែមបាន ${ok}/${files.length} ឯកសារ`,'ok');
+
+  setTimeout(()=>{
+    prog.classList.remove('show');
+    bar.style.width = '0%';
+    if(ok) switchTab('files');
+  }, 600);
+}
+
+const ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>';
+const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
+function render(){
+  const grid  = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const stats = document.getElementById('stats');
+  const tabCount = document.getElementById('tabCount');
+  const headerBadge = document.getElementById('headerBadge');
+
+  grid.innerHTML = '';
+  const total = meta.reduce((s,m)=>s+m.size,0);
+
+  tabCount.textContent = meta.length;
+  headerBadge.textContent = `${meta.length} ឯកសារ`;
+
+  stats.innerHTML = `
+    <div class="stat-chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      ចំនួន: <b>${meta.length}</b>
+    </div>
+    <div class="stat-chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      ទំហំសរុប: <b>${fmtSize(total)}</b>
+    </div>
+  `;
+
+  if(!meta.length){
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+
+  [...meta].sort((a,b)=>b.added-a.added).forEach((m,i)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (i*30)+'ms';
+    card.innerHTML = `
+      <div class="thumb placeholder">${ICON_PDF}</div>
+      <div class="name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+      <div class="meta">
+        <span>${fmtSize(m.size)}</span>
+        <span class="sep">•</span>
+        <span>${new Date(m.added).toLocaleDateString('km-KH')}</span>
+      </div>
+      <div class="actions">
+        <button class="primary" data-act="view" data-id="${m.id}">${ICON_EYE} មើល</button>
+        <button class="success icon-btn" data-act="download" data-id="${m.id}" title="ទាញយក">${ICON_DOWN}</button>
+        <button class="ghost icon-btn" data-act="rename" data-id="${m.id}" title="ប្តូរឈ្មោះ">${ICON_EDIT}</button>
+        <button class="danger icon-btn" data-act="delete" data-id="${m.id}" title="លុប">${ICON_TRASH}</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('grid').addEventListener('click', async e=>{
+  const btn = e.target.closest('button[data-act]');
+  if(!btn) return;
+  const {act, id} = btn.dataset;
+  const m = meta.find(x=>x.id===id);
+  if(!m) return;
+  if(act==='view')      viewFile(m);
+  if(act==='download')  downloadFile(m);
+  if(act==='delete')    deleteFile(m);
+  if(act==='rename')    openRename(m);
+});
+
+async function viewFile(m){
+  const blob = await idbGet(m.id);
+  if(!blob){ toast('រកមិនឃើញឯកសារ','error'); return; }
+  const url = URL.createObjectURL(blob);
+  document.getElementById('modalTitle').textContent = m.name;
+  const frame = document.getElementById('modalFrame');
+  frame.src = url;
+  document.getElementById('modal').classList.add('show');
+  frame._url = url;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeViewer(){
+  const f = document.getElementById('modalFrame');
+  if(f._url) URL.revokeObjectURL(f._url);
+  f.src = '';
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.getElementById('modalClose').onclick = closeViewer;
+document.getElementById('modal').onclick = e=>{
+  if(e.target.id === 'modal') closeViewer();
+};
+
+async function downloadFile(m){
+  const blob = await idbGet(m.id);
+  if(!blob){ toast('រកមិនឃើញឯកសារ','error'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = m.name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+async function deleteFile(m){
+  if(!confirm(`លុប "${m.name}" ?`)) return;
+  await idbDel(m.id);
+  const idx = meta.findIndex(x=>x.id===m.id);
+  if(idx>-1) meta.splice(idx,1);
+  saveMeta();
+  render();
+  toast('លុបរួចរាល់','ok');
+}
+
+function openRename(m){
+  renamingId = m.id;
+  const inp = document.getElementById('renameInput');
+  inp.value = m.name;
+  document.getElementById('renameModal').classList.add('show');
+  setTimeout(()=>{ inp.focus(); inp.select(); }, 60);
+}
+
+function closeRename(){
+  renamingId = null;
+  document.getElementById('renameModal').classList.remove('show');
+}
+
+document.getElementById('renameCancel').onclick = closeRename;
+document.getElementById('renameModal').onclick = e=>{
+  if(e.target.id === 'renameModal') closeRename();
+};
+
+document.getElementById('renameSave').onclick = ()=>{
+  const inp = document.getElementById('renameInput');
+  let newName = inp.value.trim();
+  if(!newName){ toast('សូមបញ្ចូលឈ្មោះ','error'); return; }
+  if(!newName.toLowerCase().endsWith('.pdf')) newName += '.pdf';
+
+  const m = meta.find(x=>x.id===renamingId);
+  if(!m){ closeRename(); return; }
+
+  if(meta.some(x=>x.id!==m.id && x.name.toLowerCase()===newName.toLowerCase())){
+    toast('ឈ្មោះនេះមានរួចហើយ','error');
+    return;
+  }
+
+  m.name = newName;
+  saveMeta();
+  render();
+  closeRename();
+  toast('ប្តូរឈ្មោះរួចរាល់','ok');
+};
+
+document.getElementById('renameInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter') document.getElementById('renameSave').click();
+  if(e.key==='Escape') closeRename();
+});
+
+document.getElementById('btnBackup').onclick = async ()=>{
+  if(!meta.length){ toast('គ្មានឯកសារត្រូវ backup','error'); return; }
+  const btn = document.getElementById('btnBackup');
+  btn.disabled = true;
+  const oldText = btn.innerHTML;
+  btn.textContent = 'កំពុងបង្កើត...';
+
+  try{
+    const payload = {
+      app:'PDFVault', version:1,
+      exportedAt:new Date().toISOString(),
+      count:meta.length, items:[]
+    };
+    for(const m of meta){
+      const blob = await idbGet(m.id);
+      if(!blob) continue;
+      const b64 = await blobToBase64(blob);
+      payload.items.push({
+        id:m.id, name:m.name, size:m.size,
+        added:m.added, type:m.type, data:b64
+      });
+    }
+    const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    a.href = url;
+    a.download = `pdfvault-backup-${stamp}.json`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    toast(`Backup រួចរាល់ (${payload.items.length} ឯកសារ)`,'ok');
+  }catch(e){
+    console.error(e);
+    toast('Backup បរាជ័យ','error');
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = oldText;
+  }
+};
+
+document.getElementById('btnRestore').onclick = ()=>{
+  document.getElementById('restoreInput').click();
+};
+
+document.getElementById('restoreInput').onchange = async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const payload = JSON.parse(text);
+    if(payload.app !== 'PDFVault' || !Array.isArray(payload.items))
+      throw new Error('ឯកសារ backup មិនត្រឹមត្រូវ');
+
+    let added=0, skipped=0;
+    for(const it of payload.items){
+      if(meta.some(m=>m.id===it.id)){ skipped++; continue; }
+      const blob = base64ToBlob(it.data, it.type || 'application/pdf');
+      await idbPut(it.id, blob);
+      meta.push({
+        id:it.id, name:it.name, size:it.size,
+        added:it.added || Date.now(), type:it.type
+      });
+      added++;
+    }
+    saveMeta();
+    render();
+    toast(`Restore បាន ${added} ឯកសារ (រំលង ${skipped})`,'ok');
+    if(added) switchTab('files');
+  }catch(err){
+    console.error(err);
+    toast('Restore បរាជ័យ: '+err.message,'error');
+  }finally{
+    e.target.value = '';
+  }
+};
+
+document.getElementById('btnClearAll').onclick = async ()=>{
+  if(!meta.length) return;
+  if(!confirm('លុបឯកសារទាំងអស់? (មិនអាចស្តារវិញបានទេ)')) return;
+  await idbClear();
+  meta.length = 0;
+  saveMeta();
+  render();
+  toast('លុបរួចរាល់','ok');
+};
+
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('fileInput');
+
+dz.onclick = ()=> fi.click();
+fi.onchange = e=>{ addFiles(e.target.files); fi.value=''; };
+
+['dragenter','dragover'].forEach(ev=>
+  dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('drag'); })
+);
+['dragleave','drop'].forEach(ev=>
+  dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.remove('drag'); })
+);
+dz.addEventListener('drop', e=>{
+  if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+
+document.getElementById('fabUpload').onclick = ()=>{
+  switchTab('upload');
+  setTimeout(()=> fi.click(), 250);
+};
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    if(document.getElementById('modal').classList.contains('show')) closeViewer();
+    if(document.getElementById('renameModal').classList.contains('show')) closeRename();
+  }
+});
+
+(async function init(){
+  try{
+    db = await openDB();
+  }catch(e){
+    toast('មិនអាចបើក IndexedDB បានទេ','error');
+    console.error(e);
+  }
+  render();
+})();
+
+if('serviceWorker' in navigator){
+  (async function registerSW(){
+    try{
+      const swCode = `
+        const CACHE = 'pdfvault-v4';
+        const ASSETS = ['./', './index.html', './icon-512.png'];
+        self.addEventListener('install', e=>{
+          self.skipWaiting();
+          e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS).catch(()=>{})));
+        });
+        self.addEventListener('activate', e=>{
+          e.waitUntil(
+            caches.keys().then(keys=>Promise.all(
+              keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))
+            )).then(()=>self.clients.claim())
+          );
+        });
+        self.addEventListener('fetch', e=>{
+          if(e.request.method !== 'GET') return;
+          e.respondWith(
+            caches.match(e.request).then(cached=>{
+              const fetchP = fetch(e.request).then(res=>{
+                if(res && res.status===200){
+                  const clone = res.clone();
+                  caches.open(CACHE).then(c=>c.put(e.request, clone));
+                }
+                return res;
+              }).catch(()=>cached);
+              return cached || fetchP;
+            })
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      await navigator.serviceWorker.register(swUrl, {scope:'./'});
+
+      const manifest = {
+        name: 'PDF Vault',
+        short_name: 'PDF Vault',
+        description: 'ផ្ទុក PDF ក្នុង Browser ដោយសុវត្ថិភាព',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#070b14',
+        theme_color: '#0b1220',
+        icons: [
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+      const mUrl = URL.createObjectURL(mBlob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = mUrl;
+      document.head.appendChild(link);
+    }catch(err){
+      console.warn('SW/Manifest registration skipped:', err);
+    }
+  })();
+}
+</script>
+</body>
+</html>
