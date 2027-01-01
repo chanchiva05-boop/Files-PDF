@@ -99,6 +99,8 @@
     background:var(--success);box-shadow:0 0 10px var(--success);
     animation:pulse 2s infinite;
   }
+  .badge.offline .dot{background:var(--warning);box-shadow:0 0 10px var(--warning)}
+  .badge.offline{border-color:rgba(251,191,36,.35);color:var(--gold)}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
   .tabs{
@@ -415,13 +417,60 @@
   .modal.show{display:flex}
   @keyframes modalFade{from{opacity:0}to{opacity:1}}
 
+  .pdf-viewer{
+    background:var(--surface-solid);border-radius:var(--radius-lg);
+    max-width:1000px;width:100%;max-height:94vh;
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);
+    animation:modalPop .3s var(--ease);
+  }
+  @keyframes modalPop{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+  .pdf-viewer .pv-head{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:13px 16px;border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.02);flex-shrink:0;
+  }
+  .pdf-viewer .pv-head h3{
+    font-size:.9rem;font-weight:700;word-break:break-word;flex:1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .pdf-viewer .pv-actions{display:flex;gap:7px;flex-shrink:0}
+  .pdf-viewer .pv-actions button{padding:8px 12px;font-size:.78rem;height:38px}
+  .pdf-viewer .pv-body{flex:1;background:#050a14;overflow:hidden;position:relative}
+  .pdf-viewer .pv-body iframe{
+    width:100%;height:82vh;border:none;display:block;background:#050a14;
+  }
+  .pdf-viewer .pv-body canvas{
+    display:block;margin:0 auto;max-width:100%;
+  }
+  .pdf-viewer .pv-scroll{
+    width:100%;height:82vh;overflow:auto;padding:14px;
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    background:#050a14;
+  }
+  .pdf-viewer .pv-scroll canvas{
+    box-shadow:0 8px 30px rgba(0,0,0,.6);
+    border-radius:4px;max-width:100%;height:auto;
+  }
+  .pdf-viewer .pv-loading{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:60px 20px;color:var(--muted);height:82vh;
+  }
+  .pdf-viewer .pv-loading .spinner{
+    width:44px;height:44px;border-radius:50%;
+    border:3px solid rgba(94,234,212,.15);
+    border-top-color:var(--accent);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pdf-viewer .pv-loading .msg{font-size:.85rem}
+
   .rbox{
     background:var(--surface-solid);border-radius:var(--radius-lg);
     max-width:500px;width:100%;padding:26px;
     border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);
     animation:modalPop .3s var(--ease);
   }
-  @keyframes modalPop{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
   .rbox h3{font-size:1rem;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:9px}
   .rbox h3 svg{width:20px;height:20px;color:var(--accent)}
   .rbox .field{position:relative}
@@ -490,6 +539,10 @@
     .rbox .btns button{height:44px}
     .restore-drop{padding:18px 14px}
     .card .pin-badge{font-size:.6rem;padding:3px 7px;top:7px;left:7px}
+    .pdf-viewer .pv-head h3{font-size:.8rem}
+    .pdf-viewer .pv-actions button{padding:6px 9px;font-size:.72rem;height:34px}
+    .pdf-viewer .pv-body iframe,
+    .pdf-viewer .pv-scroll{height:76vh}
   }
 
   @media(max-width:360px){
@@ -510,7 +563,7 @@
         <p>ផ្ទុក PDF ដោយសុវត្ថិភាព ក្នុង Browser</p>
       </div>
     </div>
-    <div class="badge"><span class="dot"></span><span id="headerBadge">0 ឯកសារ</span></div>
+    <div class="badge" id="netBadge"><span class="dot"></span><span id="headerBadge">0 ឯកសារ</span></div>
   </header>
 
   <div class="tabs">
@@ -625,6 +678,25 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 </button>
 
+<div class="modal" id="pdfModal">
+  <div class="pdf-viewer">
+    <div class="pv-head">
+      <h3 id="pvTitle"></h3>
+      <div class="pv-actions">
+        <button class="success" id="pvDownload" title="ទាញយក">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          ទាញយក
+        </button>
+        <button class="danger" id="pvClose" title="បិទ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          បិទ
+        </button>
+      </div>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
+  </div>
+</div>
+
 <div class="modal" id="renameModal">
   <div class="rbox">
     <h3>
@@ -659,6 +731,8 @@ let db = null;
 const meta = loadMeta();
 let renamingId = null;
 let searchQuery = '';
+let currentPdf = null;
+let currentPdfUrl = null;
 
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -763,6 +837,26 @@ function highlightMatch(name, query){
   }catch{ return safe; }
 }
 
+function updateNetBadge(){
+  const badge = document.getElementById('netBadge');
+  const offline = !navigator.onLine;
+  badge.classList.toggle('offline', offline);
+  const span = badge.querySelector('span:last-child');
+  if(offline){
+    span.textContent = `${meta.length} ឯកសារ • Offline`;
+  }else{
+    span.textContent = `${meta.length} ឯកសារ`;
+  }
+}
+window.addEventListener('online', ()=>{
+  updateNetBadge();
+  toast('🟢 ត្រឡប់មក online វិញ','ok');
+});
+window.addEventListener('offline', ()=>{
+  updateNetBadge();
+  toast('🟡 Offline – អ្នកនៅតែអាចមើល PDF បាន','ok');
+});
+
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.onclick = ()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -835,6 +929,7 @@ async function addFiles(fileList){
 
   saveMeta();
   render();
+  updateNetBadge();
   toast(`បន្ថែមបាន ${ok}/${files.length} ឯកសារ`,'ok');
 
   setTimeout(()=>{
@@ -857,7 +952,7 @@ function buildCard(m, i){
   card.className = 'card' + (m.pinned ? ' pinned' : '');
   card.dataset.id = m.id;
   card.style.animationDelay = (i*25)+'ms';
-  card.title = 'ចុចដើម្បីបើកក្នុង Chrome';
+  card.title = 'ចុចដើម្បីមើល PDF';
   card.innerHTML = `
     <div class="pin-badge">${ICON_PIN_FILLED} Pin</div>
     <div class="thumb placeholder">${ICON_PDF}</div>
@@ -884,14 +979,13 @@ function render(){
   const noResults = document.getElementById('noResults');
   const stats = document.getElementById('stats');
   const tabCount = document.getElementById('tabCount');
-  const headerBadge = document.getElementById('headerBadge');
   const noResultsTerm = document.getElementById('noResultsTerm');
 
   container.innerHTML = '';
   const total = meta.reduce((s,m)=>s+m.size,0);
 
   tabCount.textContent = meta.length;
-  headerBadge.textContent = `${meta.length} ឯកសារ`;
+  updateNetBadge();
 
   const q = searchQuery.toLowerCase();
   const filtered = q ? meta.filter(m=>m.name.toLowerCase().includes(q)) : meta;
@@ -973,7 +1067,7 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
     const {act, id} = btn.dataset;
     const m = meta.find(x=>x.id===id);
     if(!m) return;
-    if(act==='open')      openInChrome(m);
+    if(act==='open')      openPdf(m);
     if(act==='download')  downloadFile(m);
     if(act==='delete')    deleteFile(m);
     if(act==='rename')    openRename(m);
@@ -983,7 +1077,7 @@ document.getElementById('listContainer').addEventListener('click', async e=>{
 
   if(card){
     const m = meta.find(x=>x.id===card.dataset.id);
-    if(m) openInChrome(m);
+    if(m) openPdf(m);
   }
 });
 
@@ -995,17 +1089,56 @@ function togglePin(m){
   toast(m.pinned ? '📌 Pin រួចរាល់' : 'ដក Pin រួចរាល់', 'ok');
 }
 
-async function openInChrome(m){
-  const blob = await idbGet(m.id);
-  if(!blob){ toast('រកមិនឃើញឯកសារ','error'); return; }
-  const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank', 'noopener');
-  if(!win){
-    const a = document.createElement('a');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click();
-  }
-  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+/* ===== PDF Viewer (Offline) ===== */
+function openPdf(m){
+  currentPdf = m;
+  document.getElementById('pvTitle').textContent = m.name;
+  const body = document.getElementById('pvBody');
+  body.innerHTML = `
+    <div class="pv-loading">
+      <div class="spinner"></div>
+      <div class="msg">កំពុងបើក PDF...</div>
+    </div>
+  `;
+  document.getElementById('pdfModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(currentPdfUrl){ URL.revokeObjectURL(currentPdfUrl); currentPdfUrl = null; }
+
+  idbGet(m.id).then(blob=>{
+    if(!blob){ toast('រកមិនឃើញឯកសារ','error'); closePdf(); return; }
+    const url = URL.createObjectURL(blob);
+    currentPdfUrl = url;
+    const iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.title = m.name;
+    body.innerHTML = '';
+    body.appendChild(iframe);
+  }).catch(err=>{
+    console.error(err);
+    toast('មិនអាចបើក PDF បានទេ','error');
+    closePdf();
+  });
 }
+
+function closePdf(){
+  document.getElementById('pdfModal').classList.remove('show');
+  document.body.style.overflow = '';
+  const body = document.getElementById('pvBody');
+  body.innerHTML = '';
+  if(currentPdfUrl){
+    URL.revokeObjectURL(currentPdfUrl);
+    currentPdfUrl = null;
+  }
+  currentPdf = null;
+}
+document.getElementById('pvClose').onclick = closePdf;
+document.getElementById('pdfModal').onclick = e=>{
+  if(e.target.id === 'pdfModal') closePdf();
+};
+document.getElementById('pvDownload').onclick = ()=>{
+  if(currentPdf) downloadFile(currentPdf);
+};
 
 async function downloadFile(m){
   const blob = await idbGet(m.id);
@@ -1203,6 +1336,7 @@ document.getElementById('fabUpload').onclick = ()=>{
 
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape'){
+    if(document.getElementById('pdfModal').classList.contains('show')){ closePdf(); return; }
     if(document.getElementById('renameModal').classList.contains('show')) closeRename();
   }
   if((e.ctrlKey || e.metaKey) && e.key === 'k'){
@@ -1220,17 +1354,33 @@ document.addEventListener('keydown', e=>{
     console.error(e);
   }
   render();
+
+  try{
+    if(navigator.storage && navigator.storage.persist){
+      const persisted = await navigator.storage.persisted();
+      if(!persisted){
+        const ok = await navigator.storage.persist();
+        if(ok) console.log('Persistent storage granted');
+      }
+    }
+  }catch(e){}
 })();
 
 if('serviceWorker' in navigator){
   (async function registerSW(){
     try{
       const swCode = `
-        const CACHE = 'pdfvault-v12';
-        const ASSETS = ['./', './index.html', './icon-512.png'];
+        const CACHE = 'pdfvault-v13';
+        const ASSETS = [
+          './',
+          './index.html',
+          './icon-512.png'
+        ];
         self.addEventListener('install', e=>{
           self.skipWaiting();
-          e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS).catch(()=>{})));
+          e.waitUntil(
+            caches.open(CACHE).then(c=>c.addAll(ASSETS).catch(()=>{}))
+          );
         });
         self.addEventListener('activate', e=>{
           e.waitUntil(
